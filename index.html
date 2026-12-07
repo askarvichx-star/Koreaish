@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koreya Ishlar — Vakansiyalar</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card: #14181f;
+      --card-2: #1b2029;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #2ea6ff;
+      --accent-2: #1f8ad6;
+      --border: #262d3a;
+      --ok: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 14px 36px;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #151b24 0%, #0f1319 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(46, 166, 255, 0.12);
+      border: 1px solid rgba(46, 166, 255, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .job {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .job-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .pay {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ok);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 4px 9px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 13.5px;
+      color: #d6dde8;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-2);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="badge">Janubiy Koreya • Ish E’lonlari</div>
+      <h1>Koreyadagi Ish Vakansiyalari</h1>
+      <p class="sub">Hudud va yo‘nalish bo‘yicha mos ishni tanlang hamda ariza yuboring.</p>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="chip active" data-cat="all">Barchasi</button>
+      <button class="chip" data-cat="Kemasozlik">Kemasozlik</button>
+      <button class="chip" data-cat="Zavod">Zavod</button>
+      <button class="chip" data-cat="Qurilish">Qurilish</button>
+      <button class="chip" data-cat="Boshqa">Boshqa</button>
+    </div>
+
+    <div class="list" id="jobList"></div>
+
+    <div class="footer-note">
+      Savollar bo‘yicha administrator bilan bog‘laning. E’lonlar muntazam yangilanadi.
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // O'zingizning Telegram username yoki havolangizni kiriting (masalan: https://t.me/username)
+    const CONTACT_URL = "https://t.me/your_username";
+
+    const JOBS = [
+      {
+        id: 1,
+        title: "Kemasozlik (Verf) — Yordamchi / Ishchi",
+        cat: "Kemasozlik",
+        region: "Geoje / Ulsan",
+        pay: "Kelishiladi / Soatbay",
+        visa: "Tegishli viza talab etiladi",
+        desc: "Kema ishlab chiqarish va montaj jarayonlarida ishlash. Yotoqxona va tushlik masalasi e’lon shartiga ko‘ra."
+      },
+      {
+        id: 2,
+        title: "Ishlab chiqarish zavodi — Operator",
+        cat: "Zavod",
+        region: "Gyeongsan / Daegu",
+        pay: "Oylik / Soatbay",
+        visa: "Rasmiy ishga kirish imkoniyati",
+        desc: "Konveyer va uskunalarga xizmat ko‘rsatish, mahsulotni saralash va qadoqlash."
+      },
+      {
+        id: 3,
+        title: "Qurilish obyektida ishchi",
+        cat: "Qurilish",
+        region: "Busan / Gyeongnam",
+        pay: "Kunlik / Oylik",
+        visa: "Hujjatlar tekshiriladi",
+        desc: "Qurilish maydonidagi montaj va tayyorlov ishlari. Ish tajribasi ustunlik beradi."
+      }
+    ];
+
+    const jobListEl = document.getElementById("jobList");
+    const filtersEl = document.getElementById("filters");
+    let currentCat = "all";
+
+    function renderJobs() {
+      const filtered = currentCat === "all"
+        ? JOBS
+        : JOBS.filter(j => j.cat === currentCat);
+
+      jobListEl.innerHTML = filtered.map(job => `
+        <div class="job">
+          <div class="job-top">
+            <div class="job-title">${job.title}</div>
+            <div class="pay">${job.pay}</div>
+          </div>
+          <div class="meta">📍 ${job.region} • 🏷 ${job.cat} • 📄 ${job.visa}</div>
+          <div class="desc">${job.desc}</div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="applyJob('${job.title.replace(/'/g, "\\'")}', '${job.region.replace(/'/g, "\\'")}')">
+              Ariza qoldirish
+            </button>
+            <a class="btn btn-secondary" href="${CONTACT_URL}" target="_blank" rel="noopener">
+              Bog‘lanish
+            </a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function applyJob(title, region) {
+      const text = `Assalomu alaykum! "${title}" (${region}) ishi bo‘yicha murojaat qilmoqdyman.`;
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify({ action: "apply_job", title, region, message: text }));
+      }
+      window.open(CONTACT_URL, "_blank", "noopener");
+    }
+
+    filtersEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      currentCat = btn.dataset.cat;
+      renderJobs();
+    });
+
+    renderJobs();
+  </script>
+</body>
+</html>
