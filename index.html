@@ -15,47 +15,53 @@
     body {
       background: #0d1117;
       color: #f0f6fc;
-      padding: 16px 16px 84px;
+      padding: 16px 16px 88px;
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      background: #0d1117;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, #161b22 0%, #1d2636 100%);
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .splash-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .splash-sub {
+      font-size: 14px;
+      color: #b1bac4;
+      line-height: 1.5;
     }
 
     .container {
       max-width: 680px;
       margin: 0 auto;
-    }
-
-    .promo-banner {
-      background: linear-gradient(135deg, #161b22 0%, #1c2533 100%);
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .promo-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 3px;
-    }
-
-    .promo-sub {
-      font-size: 12px;
-      color: #8b949e;
-    }
-
-    .promo-tag {
-      background: #1f6feb;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 10px;
-      white-space: nowrap;
     }
 
     .header {
@@ -79,14 +85,14 @@
       border-radius: 999px;
     }
 
-    .tabs {
+    .section-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .tab-btn {
+    .sec-btn {
       background: #161b22;
       color: #c9d1d9;
       border: 1px solid #30363d;
@@ -97,10 +103,129 @@
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .sec-btn.active {
       background: #1f6feb;
       color: #ffffff;
       border-color: #1f6feb;
+    }
+
+    .add-car-bar {
+      display: none;
+      margin-bottom: 12px;
+    }
+
+    .add-car-bar.show {
+      display: block;
+    }
+
+    .btn-add-car {
+      width: 100%;
+      background: #12261e;
+      color: #3fb950;
+      border: 1px solid #238636;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .car-form-box {
+      display: none;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .car-form-box.open {
+      display: block;
+    }
+
+    .form-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: #1f6feb;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    @media (max-width: 520px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-submit {
+      background: #1f6feb;
+      color: #ffffff;
+      border: 1px solid #1f6feb;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .search-panel {
@@ -163,6 +288,41 @@
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
+    }
+
+    .car-header-strip {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .car-price-main {
+      font-size: 17px;
+      font-weight: 800;
+      color: #3fb950;
+    }
+
+    .car-specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .car-spec-pill {
+      background: #161b22;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .card-top {
@@ -235,6 +395,19 @@
       background: #21262d;
     }
 
+    .btn-delete-user {
+      margin-top: 8px;
+      width: 100%;
+      background: transparent;
+      color: #f85149;
+      border: 1px solid #5a2224;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .empty {
       text-align: center;
       padding: 36px 16px;
@@ -279,88 +452,99 @@
       color: #ffffff;
       border-color: #1f6feb;
     }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .modal-text {
-      font-size: 14px;
-      color: #b1bac4;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-close {
-      flex: 1;
-      background: #0d1117;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 11px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="promo-banner" id="postAdBanner">
-      <div>
-        <div class="promo-title">Biz bilan e'lon joylang</div>
-        <div class="promo-sub">Ishchi yoki mashina e'lonini tez joylashtirish</div>
-      </div>
-      <div class="promo-tag">Joylashtirish</div>
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-card">
+      <div class="splash-title">Biz bilan e'lonlaringizni joylang</div>
+      <div class="splash-sub">Kyongsang e'lonlari yuklanmoqda...</div>
     </div>
+  </div>
 
+  <div class="container">
     <div class="header">
       <div class="title">Kyongsang E'lonlar</div>
       <div class="count" id="itemCount">0 ta e'lon</div>
     </div>
 
-    <div class="tabs" id="mainTabs">
-      <button class="tab-btn active" data-tab="jobs">Ish e'lonlari</button>
-      <button class="tab-btn" data-tab="cars">Mashina e'lonlari</button>
+    <div class="section-tabs" id="sectionTabs">
+      <button class="sec-btn active" data-section="jobs">Ish e'lonlari</button>
+      <button class="sec-btn" data-section="cars">Mashinalar</button>
     </div>
+
+    <div class="add-car-bar" id="addCarBar">
+      <button class="btn-add-car" id="toggleCarFormBtn">+ O'z mashina e'lonini joylash</button>
+    </div>
+
+    <form class="car-form-box" id="carForm">
+      <div class="form-title">Mashina e'lonini qo‘shish</div>
+
+      <div class="field">
+        <label for="carTitle">Mashina nomi / modeli *</label>
+        <input type="text" id="carTitle" class="input" placeholder="Masalan: Hyundai Grandeur HG240" required />
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="carPrice">Narxi *</label>
+          <input type="text" id="carPrice" class="input" placeholder="Masalan: 6,500,000 KRW" required />
+        </div>
+        <div class="field">
+          <label for="carYear">Yili *</label>
+          <input type="text" id="carYear" class="input" placeholder="Masalan: 2015 yil" required />
+        </div>
+        <div class="field">
+          <label for="carMileage">Yurgani (km) *</label>
+          <input type="text" id="carMileage" class="input" placeholder="Masalan: 138,000 km" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="carCategory">Kuzov turi</label>
+          <select id="carCategory" class="select">
+            <option value="Sedan">Sedan</option>
+            <option value="Krossover">Krossover</option>
+            <option value="Yuk mashinasi">Yuk mashinasi</option>
+            <option value="Mikroavtobus">Mikroavtobus</option>
+            <option value="Ixcham">Ixcham</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="carLocation">Shahar / Joylashuv *</label>
+          <input type="text" id="carLocation" class="input" placeholder="Masalan: Gyeongsan / Daegu" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="carContactName">Sotuvchi ismi</label>
+          <input type="text" id="carContactName" class="input" placeholder="Masalan: Korea_avtoo" />
+        </div>
+        <div class="field">
+          <label for="carPhone">Telefon raqami *</label>
+          <input type="text" id="carPhone" class="input" placeholder="Masalan: +821012345678" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="carDesc">Mashina haqida ma’lumot *</label>
+        <textarea id="carDesc" class="textarea" placeholder="Yoqilg'i turi, holati, tekshiruv yoki eksport haqida yozing..." required></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">E'lonni joylash</button>
+        <button type="button" class="btn-cancel" id="cancelCarFormBtn">Bekor qilish</button>
+      </div>
+    </form>
 
     <div class="search-panel" id="searchPanel">
       <input
         type="text"
         class="search-input"
         id="searchInput"
-        placeholder="Kasb, shahar, maosh yoki viza bo‘yicha yozib qidiring..."
+        placeholder="Kalit so‘z, shahar, narx, yil, km, maosh yoki viza bo‘yicha yozing..."
       />
       <div class="filters" id="filters"></div>
     </div>
@@ -375,26 +559,37 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="adModal">
-    <div class="modal-box">
-      <div class="modal-title">Biz bilan e'lon joylang</div>
-      <div class="modal-text">
-        E'lon berish uchun lavozim/model, joylashuv, ish haqi yoki narx, viza sharti va aloqa raqamini yuboring.
-      </div>
-      <div class="modal-actions">
-        <a href="tel:+821041012201" class="btn-contact" style="flex: 1;">Bog‘lanish</a>
-        <button class="btn-close" id="closeModal">Yopish</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    let jobsData = [];
-    let carsData = [];
-    let activeTab = "jobs";
-    let activeCategory = "Barchasi";
-    let searchQuery = "";
-    let isSearchOpen = false;
+    const USER_CARS_KEY = "koreaish_user_cars_v2";
+
+    const DEFAULT_CARS = [
+      {
+        id: "default-car-1",
+        title: "Hyundai Grandeur HG240",
+        price: "6,800,000 KRW",
+        year: "2014 yil",
+        mileage: "142,000 km",
+        location: "Gyeongsan / Daegu",
+        category: "Sedan",
+        description: "Benzin · Avtomat. Kuzov, dvigatel va yurish qismi tekshirilgan, eksport va ichki bozorga mos.",
+        contact_name: "Korea_avtoo",
+        phone: "+821041013301",
+        isUserAdded: false
+      },
+      {
+        id: "default-car-2",
+        title: "Hyundai Porter II Yuk mashinasi",
+        price: "8,900,000 KRW",
+        year: "2017 yil",
+        mileage: "165,000 km",
+        location: "Gyeongsan / Busan",
+        category: "Yuk mashinasi",
+        description: "Dizel · Mexanika. Xo‘jalik, qurilish va yuk tashish ishlari uchun ishonchli variant.",
+        contact_name: "Korea_avtoo",
+        phone: "+821041013302",
+        isUserAdded: false
+      }
+    ];
 
     const JOB_CATEGORIES = [
       "Barchasi",
@@ -416,11 +611,54 @@
       "Ixcham"
     ];
 
+    let jobsData = [];
+    let userCarsData = [];
+    let activeSection = "jobs";
+    let activeCategory = "Barchasi";
+    let searchQuery = "";
+
+    function hideSplash() {
+      const splash = document.getElementById("splashScreen");
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add("hide");
+      }, 1500);
+    }
+
+    function loadUserCars() {
+      try {
+        const raw = localStorage.getItem(USER_CARS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        userCarsData = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        userCarsData = [];
+      }
+    }
+
+    function saveUserCars() {
+      localStorage.setItem(USER_CARS_KEY, JSON.stringify(userCarsData));
+    }
+
+    function getAllCars() {
+      return [...userCarsData, ...DEFAULT_CARS];
+    }
+
+    function formatMileage(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      return /km/i.test(str) ? str : `${str} km`;
+    }
+
+    function formatYear(val) {
+      if (!val) return "";
+      const str = String(val).trim();
+      return /yil/i.test(str) ? str : `${str} yil`;
+    }
+
     function renderFilters() {
       const filtersEl = document.getElementById("filters");
-      const categories = activeTab === "jobs" ? JOB_CATEGORIES : CAR_CATEGORIES;
-
-      filtersEl.innerHTML = categories
+      const cats = activeSection === "jobs" ? JOB_CATEGORIES : CAR_CATEGORIES;
+      filtersEl.innerHTML = cats
         .map(
           (cat) => `
           <button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-category="${cat}">
@@ -434,7 +672,7 @@
     function renderItems() {
       const listEl = document.getElementById("itemsList");
       const countEl = document.getElementById("itemCount");
-      const sourceList = activeTab === "jobs" ? jobsData : carsData;
+      const sourceList = activeSection === "jobs" ? jobsData : getAllCars();
       const q = searchQuery.trim().toLowerCase();
 
       const filtered = sourceList.filter((item) => {
@@ -449,8 +687,9 @@
           item.pay_type,
           item.salary_range,
           item.price,
+          item.year,
+          item.mileage,
           item.visa_info,
-          item.year_info,
           item.description,
           item.contact_name
         ]
@@ -468,7 +707,7 @@
         return;
       }
 
-      if (activeTab === "jobs") {
+      if (activeSection === "jobs") {
         listEl.innerHTML = filtered
           .map(
             (job) => `
@@ -497,12 +736,19 @@
           .map(
             (car) => `
             <article class="card">
+              <div class="car-header-strip">
+                <div class="car-price-main">${car.price || "Kelishiladi"}</div>
+                <div class="car-specs-row">
+                  <span class="car-spec-pill">📅 ${formatYear(car.year)}</span>
+                  <span class="car-spec-pill">🛣️ ${formatMileage(car.mileage)}</span>
+                </div>
+              </div>
               <div class="card-top">
                 <div class="card-title">${car.title || ""}</div>
-                <div class="badge">${car.price || "Kelishiladi"}</div>
+                <div class="badge">${car.category || "Avto"}</div>
               </div>
               <div class="meta">
-                📍 ${car.location || ""} · 🚗 ${car.category || ""} · ⚙️ ${car.year_info || ""}
+                📍 ${car.location || ""}
               </div>
               <div class="desc">${car.description || ""}</div>
               <div class="contact-box">
@@ -510,6 +756,11 @@
                 <span>📞 ${car.phone || ""}</span>
               </div>
               <a href="tel:${car.phone || ""}" class="btn-contact">Bog‘lanish</a>
+              ${
+                car.isUserAdded
+                  ? `<button type="button" class="btn-delete-user" data-delete-id="${car.id}">E'lonni o‘chirish</button>`
+                  : ""
+              }
             </article>
           `
           )
@@ -517,8 +768,25 @@
       }
     }
 
+    function setSection(sec) {
+      activeSection = sec;
+      activeCategory = "Barchasi";
+      document.querySelectorAll(".sec-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.section === sec);
+      });
+      const addCarBar = document.getElementById("addCarBar");
+      const carForm = document.getElementById("carForm");
+      if (sec === "cars") {
+        addCarBar.classList.add("show");
+      } else {
+        addCarBar.classList.remove("show");
+        carForm.classList.remove("open");
+      }
+      renderFilters();
+      renderItems();
+    }
+
     function setMode(openSearch) {
-      isSearchOpen = openSearch;
       const panel = document.getElementById("searchPanel");
       const btnAll = document.getElementById("btnAll");
       const btnSearch = document.getElementById("btnSearch");
@@ -540,22 +808,69 @@
       renderItems();
     }
 
+    document.getElementById("sectionTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sec-btn");
+      if (!btn) return;
+      setSection(btn.dataset.section);
+    });
+
+    document.getElementById("toggleCarFormBtn").addEventListener("click", () => {
+      document.getElementById("carForm").classList.toggle("open");
+    });
+
+    document.getElementById("cancelCarFormBtn").addEventListener("click", () => {
+      document.getElementById("carForm").classList.remove("open");
+    });
+
+    document.getElementById("carForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("carTitle").value.trim();
+      const price = document.getElementById("carPrice").value.trim();
+      const year = document.getElementById("carYear").value.trim();
+      const mileage = document.getElementById("carMileage").value.trim();
+      const category = document.getElementById("carCategory").value;
+      const location = document.getElementById("carLocation").value.trim();
+      const contactName = document.getElementById("carContactName").value.trim() || "Sotuvchi";
+      const phone = document.getElementById("carPhone").value.trim();
+      const description = document.getElementById("carDesc").value.trim();
+
+      if (!title || !price || !year || !mileage || !location || !phone || !description) return;
+
+      const newCar = {
+        id: "user-car-" + Date.now(),
+        title,
+        price,
+        year,
+        mileage,
+        category,
+        location,
+        contact_name: contactName,
+        phone,
+        description,
+        isUserAdded: true
+      };
+
+      userCarsData.unshift(newCar);
+      saveUserCars();
+      e.target.reset();
+      document.getElementById("carForm").classList.remove("open");
+      renderItems();
+    });
+
+    document.getElementById("itemsList").addEventListener("click", (e) => {
+      const delBtn = e.target.closest(".btn-delete-user");
+      if (!delBtn) return;
+      const id = delBtn.dataset.deleteId;
+      userCarsData = userCarsData.filter((c) => c.id !== id);
+      saveUserCars();
+      renderItems();
+    });
+
     document.getElementById("btnAll").addEventListener("click", () => setMode(false));
     document.getElementById("btnSearch").addEventListener("click", () => setMode(true));
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
       searchQuery = e.target.value;
-      renderItems();
-    });
-
-    document.getElementById("mainTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      activeTab = btn.dataset.tab;
-      activeCategory = "Barchasi";
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderFilters();
       renderItems();
     });
 
@@ -567,34 +882,21 @@
       renderItems();
     });
 
-    document.getElementById("postAdBanner").addEventListener("click", () => {
-      document.getElementById("adModal").classList.add("open");
-    });
-
-    document.getElementById("closeModal").addEventListener("click", () => {
-      document.getElementById("adModal").classList.remove("open");
-    });
-
-    async function loadAllData() {
-      const stamp = Date.now();
+    async function initApp() {
+      loadUserCars();
       try {
-        const [jobsRes, carsRes] = await Promise.all([
-          fetch(`./jobs.json?v=${stamp}`, { cache: "no-store" }),
-          fetch(`./cars.json?v=${stamp}`, { cache: "no-store" })
-        ]);
-        const jobsJson = await jobsRes.json();
-        const carsJson = await carsRes.json();
-        jobsData = Array.isArray(jobsJson) ? jobsJson : [];
-        carsData = Array.isArray(carsJson) ? carsJson : [];
+        const res = await fetch(`./jobs.json?v=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        jobsData = Array.isArray(data) ? data : [];
       } catch {
         jobsData = [];
-        carsData = [];
       }
       renderFilters();
       renderItems();
+      hideSplash();
     }
 
-    loadAllData();
+    initApp();
   </script>
 </body>
 </html>
