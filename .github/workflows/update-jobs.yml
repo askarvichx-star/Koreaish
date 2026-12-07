@@ -1,9 +1,9 @@
 name: Update Foreigner Jobs from K-Hire
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: "0 */2 * * *"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -21,16 +21,15 @@ jobs:
           node-version: "20"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install axios cheerio
 
-      - name: Fetch and translate foreigner jobs
-        run: npm run fetch
+      - name: Fetch Jobs
+        run: node fetch_jobs.js
 
-      - name: Commit and push jobs.json
+      - name: Commit and Push
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
           git add jobs.json
-          git diff --staged --quiet || git commit -m "Update foreigner jobs.json"
+          git commit -m "Auto-update jobs.json" || exit 0
           git push
-
