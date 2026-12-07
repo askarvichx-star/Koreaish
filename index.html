@@ -15,14 +15,15 @@
     body {
       background: #0d1117;
       color: #f0f6fc;
-      padding: 16px 16px 84px;
+      padding: 16px 16px 92px;
     }
 
+    /* Splash 2.5s */
     .splash-screen {
       position: fixed;
       inset: 0;
       background: #0d1117;
-      z-index: 200;
+      z-index: 300;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -42,7 +43,7 @@
       background: linear-gradient(145deg, #161b22 0%, #1d2636 100%);
       border: 1px solid #30363d;
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 26px 20px;
       text-align: center;
     }
 
@@ -85,6 +86,31 @@
       border-radius: 999px;
     }
 
+    .section-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sec-btn {
+      background: #161b22;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sec-btn.active {
+      background: #1f6feb;
+      color: #ffffff;
+      border-color: #1f6feb;
+    }
+
+    /* Search Panel */
     .search-panel {
       display: none;
       background: #161b22;
@@ -139,6 +165,7 @@
       border-color: #1f6feb;
     }
 
+    /* Job Card */
     .card {
       background: #161b22;
       border: 1px solid #30363d;
@@ -211,10 +238,343 @@
       border-radius: 12px;
       font-size: 15px;
       font-weight: 600;
+      cursor: pointer;
     }
 
     .btn-contact:hover {
       background: #21262d;
+    }
+
+    /* Car Card (Tanging-style summary + single cover image) */
+    .car-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .car-card:hover {
+      border-color: #484f58;
+    }
+
+    .car-cover-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      background: #0d1117;
+    }
+
+    .car-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .car-photo-count {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(13, 17, 23, 0.85);
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .car-body {
+      padding: 14px 16px 16px;
+    }
+
+    .car-stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .car-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: #3fb950;
+    }
+
+    .car-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .car-pill {
+      background: #161b22;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .car-sub {
+      font-size: 13px;
+      color: #8b949e;
+      margin-bottom: 10px;
+    }
+
+    .car-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-delete-user {
+      background: transparent;
+      color: #f85149;
+      border: 1px solid #5a2224;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Floating + button on Cars tab */
+    .fab-add {
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: 76px;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: #1f6feb;
+      color: #ffffff;
+      border: 2px solid #388bfd;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      z-index: 90;
+    }
+
+    .fab-add.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modals (Add Car & Car Detail) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #161b22;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border: 1px solid #30363d;
+      padding: 18px 16px 28px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-x {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: #1f6feb;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    @media (max-width: 520px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+
+    .preview-thumb {
+      width: 72px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      flex-shrink: 0;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      background: #1f6feb;
+      color: #ffffff;
+      border: 1px solid #1f6feb;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Detail Slider */
+    .slider-box {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: #0d1117;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid #30363d;
+    }
+
+    .slider-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(13, 17, 23, 0.8);
+      color: #ffffff;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slider-btn.prev {
+      left: 10px;
+    }
+
+    .slider-btn.next {
+      right: 10px;
+    }
+
+    .slider-counter {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      background: rgba(13, 17, 23, 0.85);
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .detail-actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .empty {
@@ -234,7 +594,7 @@
       background: #161b22;
       border-top: 1px solid #30363d;
       padding: 8px 12px;
-      z-index: 50;
+      z-index: 100;
     }
 
     .bottom-inner {
@@ -264,17 +624,23 @@
   </style>
 </head>
 <body>
+  <!-- Ochilishda 2.5 soniya turadigan banner -->
   <div class="splash-screen" id="splashScreen">
     <div class="splash-card">
       <div class="splash-title">Biz bilan e'lonlaringizni joylang</div>
-      <div class="splash-sub">Kyongsang ish e'lonlari yuklanmoqda...</div>
+      <div class="splash-sub">Kyongsang e'lonlari yuklanmoqda...</div>
     </div>
   </div>
 
   <div class="container">
     <div class="header">
       <div class="title">Kyongsang E'lonlar</div>
-      <div class="count" id="jobCount">0 ta e'lon</div>
+      <div class="count" id="itemCount">0 ta e'lon</div>
+    </div>
+
+    <div class="section-tabs" id="sectionTabs">
+      <button class="sec-btn active" data-section="jobs">Ish e'lonlari</button>
+      <button class="sec-btn" data-section="cars">Mashinalar</button>
     </div>
 
     <div class="search-panel" id="searchPanel">
@@ -282,23 +648,130 @@
         type="text"
         class="search-input"
         id="searchInput"
-        placeholder="Ish turi, shahar, maosh yoki viza bo‘yicha yozing..."
+        placeholder="Kalit so‘z, shahar, narx, yil, km, maosh yoki viza bo‘yicha yozing..."
       />
-      <div class="filters" id="filters">
-        <button class="filter-btn active" data-category="Barchasi">Barchasi</button>
-        <button class="filter-btn" data-category="Zavod">Zavod</button>
-        <button class="filter-btn" data-category="Qurilish">Qurilish</button>
-        <button class="filter-btn" data-category="Ombor">Ombor</button>
-        <button class="filter-btn" data-category="Kemasozlik">Kemasozlik</button>
-        <button class="filter-btn" data-category="Avto">Avto</button>
-        <button class="filter-btn" data-category="Qishloq xo‘jaligi">Qishloq xo‘jaligi</button>
-        <button class="filter-btn" data-category="Xizmat">Xizmat</button>
-      </div>
+      <div class="filters" id="filters"></div>
     </div>
 
-    <div id="jobsList"></div>
+    <div id="itemsList"></div>
   </div>
 
+  <!-- Mashina bo'limida + tugmasi -->
+  <button type="button" class="fab-add" id="fabAddCar" title="Mashina e'lonini joylash">+</button>
+
+  <!-- Mashina qo'shish oynasi -->
+  <div class="modal-backdrop" id="addCarModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Mashina e'lonini joylash</div>
+        <button type="button" class="btn-x" id="closeAddCarModal">Yopish</button>
+      </div>
+
+      <form id="carForm">
+        <div class="field">
+          <label for="carPhotos">Rasmlarni tanlang (birinchi rasm asosiy bo‘ladi)</label>
+          <input type="file" id="carPhotos" class="input" accept="image/*" multiple />
+          <div class="preview-strip" id="photoPreview"></div>
+        </div>
+
+        <div class="field">
+          <label for="carTitle">Mashina nomi / modeli *</label>
+          <input type="text" id="carTitle" class="input" placeholder="Masalan: Hyundai Grandeur HG240" required />
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="carPrice">Narxi *</label>
+            <input type="text" id="carPrice" class="input" placeholder="Masalan: 6,800,000 KRW" required />
+          </div>
+          <div class="field">
+            <label for="carYear">Yili *</label>
+            <input type="text" id="carYear" class="input" placeholder="Masalan: 2015 yil" required />
+          </div>
+          <div class="field">
+            <label for="carMileage">Yurgani (km) *</label>
+            <input type="text" id="carMileage" class="input" placeholder="Masalan: 135,000 km" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="carCategory">Kuzov turi</label>
+            <select id="carCategory" class="select">
+              <option value="Sedan">Sedan</option>
+              <option value="Krossover">Krossover</option>
+              <option value="Yuk mashinasi">Yuk mashinasi</option>
+              <option value="Mikroavtobus">Mikroavtobus</option>
+              <option value="Ixcham">Ixcham</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="carLocation">Shahar / Joylashuv *</label>
+            <input type="text" id="carLocation" class="input" placeholder="Masalan: Gyeongsan / Daegu" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="carContactName">Sotuvchi ismi</label>
+            <input type="text" id="carContactName" class="input" placeholder="Masalan: Korea_avtoo" />
+          </div>
+          <div class="field">
+            <label for="carPhone">Telefon raqami *</label>
+            <input type="text" id="carPhone" class="input" placeholder="Masalan: +821012345678" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="carDesc">Mashina haqida ma’lumot *</label>
+          <textarea id="carDesc" class="textarea" placeholder="Yoqilg'i turi, dvigatel/kuzov holati, eksport yoki ichki bozor haqida yozing..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">E'lonni joylash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mashina ichki ko'rish oynasi -->
+  <div class="modal-backdrop" id="carDetailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="detailTitle">Mashina</div>
+        <button type="button" class="btn-x" id="closeDetailModal">Yopish</button>
+      </div>
+
+      <div class="slider-box" id="sliderBox">
+        <img id="sliderImg" class="slider-img" src="" alt="" />
+        <button type="button" class="slider-btn prev" id="prevPhotoBtn">‹</button>
+        <button type="button" class="slider-btn next" id="nextPhotoBtn">›</button>
+        <div class="slider-counter" id="sliderCounter">1 / 1</div>
+      </div>
+
+      <div class="car-stats-bar">
+        <div class="car-price" id="detailPrice"></div>
+        <div class="car-pills">
+          <span class="car-pill" id="detailYear"></span>
+          <span class="car-pill" id="detailMileage"></span>
+          <span class="car-pill" id="detailCategory"></span>
+        </div>
+      </div>
+
+      <div class="meta" id="detailLocation"></div>
+      <div class="desc" id="detailDesc"></div>
+
+      <div class="contact-box">
+        <span id="detailSeller"></span>
+        <span id="detailPhoneText"></span>
+      </div>
+
+      <div class="detail-actions">
+        <a id="detailCallLink" href="#" class="btn-contact">Bog‘lanish</a>
+        <button type="button" class="btn-copy" id="copyPhoneBtn">Nusxalash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pastki Barchasi / Qidiruv qatori -->
   <div class="bottom-bar">
     <div class="bottom-inner">
       <button class="nav-btn active" id="btnAll">Barchasi</button>
@@ -307,37 +780,156 @@
   </div>
 
   <script>
-    let allJobs = [];
+    const USER_CARS_KEY = "koreaish_user_cars_v3";
+
+    const DEFAULT_CARS = [
+      {
+        id: "car-sample-1",
+        title: "Hyundai Grandeur HG240",
+        price: "6,800,000 KRW",
+        year: "2014 yil",
+        mileage: "142,000 km",
+        category: "Sedan",
+        location: "Gyeongsan / Daegu",
+        description: "Benzin · Avtomat. Dvigatel, uzatmalar qutisi va yurish qismi ko‘rilgan. Ichki bozor va eksportga mos.",
+        contact_name: "Korea_avtoo",
+        phone: "+821041013301",
+        photos: [
+          "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75",
+          "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=75"
+        ],
+        isUserAdded: false
+      },
+      {
+        id: "car-sample-2",
+        title: "Hyundai Porter II Yuk mashinasi",
+        price: "8,900,000 KRW",
+        year: "2017 yil",
+        mileage: "165,000 km",
+        category: "Yuk mashinasi",
+        location: "Gyeongsan / Busan",
+        description: "Dizel · Mexanika. Xo‘jalik, qurilish va yuk tashish ishlari uchun qulay mashina.",
+        contact_name: "Korea_avtoo",
+        phone: "+821041013302",
+        photos: [
+          "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=75"
+        ],
+        isUserAdded: false
+      }
+    ];
+
+    const JOB_CATEGORIES = [
+      "Barchasi",
+      "Zavod",
+      "Qurilish",
+      "Ombor",
+      "Kemasozlik",
+      "Avto",
+      "Qishloq xo‘jaligi",
+      "Xizmat"
+    ];
+
+    const CAR_CATEGORIES = [
+      "Barchasi",
+      "Sedan",
+      "Krossover",
+      "Yuk mashinasi",
+      "Mikroavtobus",
+      "Ixcham"
+    ];
+
+    let jobsData = [];
+    let userCarsData = [];
+    let pendingPhotos = [];
+    let activeSection = "jobs";
     let activeCategory = "Barchasi";
     let searchQuery = "";
+    let currentDetailCar = null;
+    let currentPhotoIdx = 0;
 
-    function hideSplash() {
+    function hideSplashAfter2500ms() {
       const splash = document.getElementById("splashScreen");
       if (!splash) return;
       setTimeout(() => {
         splash.classList.add("hide");
-      }, 1500);
+      }, 2500);
     }
 
-    function renderJobs() {
-      const listEl = document.getElementById("jobsList");
-      const countEl = document.getElementById("jobCount");
+    function loadUserCars() {
+      try {
+        const raw = localStorage.getItem(USER_CARS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        userCarsData = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        userCarsData = [];
+      }
+    }
+
+    function saveUserCars() {
+      try {
+        localStorage.setItem(USER_CARS_KEY, JSON.stringify(userCarsData));
+      } catch {
+        // Agar rasm hajmi ko'p bo'lsa, oxirgi birini olib tashlab qayta urinish
+        if (userCarsData.length > 1) {
+          userCarsData.pop();
+          localStorage.setItem(USER_CARS_KEY, JSON.stringify(userCarsData));
+        }
+      }
+    }
+
+    function getAllCars() {
+      return [...userCarsData, ...DEFAULT_CARS];
+    }
+
+    function formatYear(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      return /yil/i.test(s) ? s : `${s} yil`;
+    }
+
+    function formatMileage(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      return /km/i.test(s) ? s : `${s} km`;
+    }
+
+    function renderFilters() {
+      const filtersEl = document.getElementById("filters");
+      const cats = activeSection === "jobs" ? JOB_CATEGORIES : CAR_CATEGORIES;
+      filtersEl.innerHTML = cats
+        .map(
+          (cat) => `
+          <button type="button" class="filter-btn ${cat === activeCategory ? "active" : ""}" data-category="${cat}">
+            ${cat}
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function renderItems() {
+      const listEl = document.getElementById("itemsList");
+      const countEl = document.getElementById("itemCount");
+      const sourceList = activeSection === "jobs" ? jobsData : getAllCars();
       const q = searchQuery.trim().toLowerCase();
 
-      const filtered = allJobs.filter((job) => {
-        const catOk = activeCategory === "Barchasi" || job.category === activeCategory;
+      const filtered = sourceList.filter((item) => {
+        const catOk = activeCategory === "Barchasi" || item.category === activeCategory;
         if (!catOk) return false;
         if (!q) return true;
 
         const haystack = [
-          job.title,
-          job.location,
-          job.category,
-          job.pay_type,
-          job.salary_range,
-          job.visa_info,
-          job.description,
-          job.contact_name
+          item.title,
+          item.location,
+          item.category,
+          item.pay_type,
+          item.salary_range,
+          item.price,
+          item.year,
+          item.mileage,
+          item.visa_info,
+          item.description,
+          item.contact_name
         ]
           .filter(Boolean)
           .join(" ")
@@ -349,33 +941,85 @@
       countEl.textContent = `${filtered.length} ta e'lon`;
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">Mos ish e'loni topilmadi.</div>`;
+        listEl.innerHTML = `<div class="empty">Mos e'lon topilmadi.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered
-        .map(
-          (job) => `
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">${job.title || ""}</div>
-              <div class="badge">${job.pay_type || "Kelishiladi"}</div>
-            </div>
-            <div class="meta">
-              💰 <strong>${job.salary_range || job.pay_type || "Kelishiladi"}</strong><br />
-              📍 ${job.location || ""} · 🏷️ ${job.category || ""}<br />
-              🛂 ${job.visa_info || ""}
-            </div>
-            <div class="desc">${job.description || ""}</div>
-            <div class="contact-box">
-              <span>👤 ${job.contact_name || "Mas'ul"}</span>
-              <span>📞 ${job.phone || ""}</span>
-            </div>
-            <a href="tel:${job.phone || ""}" class="btn-contact">Bog‘lanish</a>
-          </article>
-        `
-        )
-        .join("");
+      if (activeSection === "jobs") {
+        listEl.innerHTML = filtered
+          .map(
+            (job) => `
+            <article class="card">
+              <div class="card-top">
+                <div class="card-title">${job.title || ""}</div>
+                <div class="badge">${job.pay_type || "Kelishiladi"}</div>
+              </div>
+              <div class="meta">
+                💰 <strong>${job.salary_range || job.pay_type || "Kelishiladi"}</strong><br />
+                📍 ${job.location || ""} · 🏷️ ${job.category || ""}<br />
+                🛂 ${job.visa_info || ""}
+              </div>
+              <div class="desc">${job.description || ""}</div>
+              <div class="contact-box">
+                <span>👤 ${job.contact_name || "Mas'ul"}</span>
+                <span>📞 ${job.phone || ""}</span>
+              </div>
+              <a href="tel:${job.phone || ""}" class="btn-contact">Bog‘lanish</a>
+            </article>
+          `
+          )
+          .join("");
+      } else {
+        listEl.innerHTML = filtered
+          .map((car) => {
+            const photos = Array.isArray(car.photos) && car.photos.length ? car.photos : [];
+            const coverSrc =
+              photos[0] ||
+              "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75";
+            return `
+              <article class="car-card" data-car-id="${car.id}">
+                <div class="car-cover-wrap">
+                  <img class="car-cover-img" src="${coverSrc}" alt="${car.title || ""}" loading="lazy" />
+                  <div class="car-photo-count">📷 ${Math.max(photos.length, 1)} rasm</div>
+                </div>
+                <div class="car-body">
+                  <div class="car-stats-bar">
+                    <div class="car-price">${car.price || "Kelishiladi"}</div>
+                    <div class="car-pills">
+                      <span class="car-pill">📅 ${formatYear(car.year)}</span>
+                      <span class="car-pill">🛣️ ${formatMileage(car.mileage)}</span>
+                    </div>
+                  </div>
+                  <div class="card-top">
+                    <div class="card-title">${car.title || ""}</div>
+                    <div class="badge">${car.category || "Avto"}</div>
+                  </div>
+                  <div class="car-sub">📍 ${car.location || ""} · 👤 ${car.contact_name || "Sotuvchi"}</div>
+                  <div class="car-actions-row">
+                    <a href="tel:${car.phone || ""}" class="btn-contact" data-stop-open="1">Bog‘lanish</a>
+                    ${
+                      car.isUserAdded
+                        ? `<button type="button" class="btn-delete-user" data-delete-id="${car.id}" data-stop-open="1">O‘chirish</button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    function setSection(sec) {
+      activeSection = sec;
+      activeCategory = "Barchasi";
+      document.querySelectorAll(".sec-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.section === sec);
+      });
+      document.getElementById("fabAddCar").classList.toggle("show", sec === "cars");
+      renderFilters();
+      renderItems();
     }
 
     function setMode(openSearch) {
@@ -395,43 +1039,225 @@
         activeCategory = "Barchasi";
         searchQuery = "";
         document.getElementById("searchInput").value = "";
-        document.querySelectorAll(".filter-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.category === "Barchasi");
-        });
+        renderFilters();
       }
-      renderJobs();
+      renderItems();
     }
+
+    /* Rasmni ixchamlashtirib DataURL ga o'tkazish */
+    function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("carPhotos").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 6);
+      const previewEl = document.getElementById("photoPreview");
+      previewEl.innerHTML = "";
+      pendingPhotos = [];
+
+      for (const file of files) {
+        const compressed = await compressImageFile(file);
+        pendingPhotos.push(compressed);
+        const img = document.createElement("img");
+        img.src = compressed;
+        img.className = "preview-thumb";
+        previewEl.appendChild(img);
+      }
+    });
+
+    /* Add Car Modal */
+    document.getElementById("fabAddCar").addEventListener("click", () => {
+      document.getElementById("addCarModal").classList.add("open");
+    });
+
+    document.getElementById("closeAddCarModal").addEventListener("click", () => {
+      document.getElementById("addCarModal").classList.remove("open");
+    });
+
+    document.getElementById("carForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("carTitle").value.trim();
+      const price = document.getElementById("carPrice").value.trim();
+      const year = document.getElementById("carYear").value.trim();
+      const mileage = document.getElementById("carMileage").value.trim();
+      const category = document.getElementById("carCategory").value;
+      const location = document.getElementById("carLocation").value.trim();
+      const contactName = document.getElementById("carContactName").value.trim() || "Sotuvchi";
+      const phone = document.getElementById("carPhone").value.trim();
+      const description = document.getElementById("carDesc").value.trim();
+
+      if (!title || !price || !year || !mileage || !location || !phone || !description) return;
+
+      const newCar = {
+        id: "user-car-" + Date.now(),
+        title,
+        price,
+        year,
+        mileage,
+        category,
+        location,
+        contact_name: contactName,
+        phone,
+        description,
+        photos: pendingPhotos.length
+          ? pendingPhotos
+          : ["https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75"],
+        isUserAdded: true
+      };
+
+      userCarsData.unshift(newCar);
+      saveUserCars();
+      e.target.reset();
+      pendingPhotos = [];
+      document.getElementById("photoPreview").innerHTML = "";
+      document.getElementById("addCarModal").classList.remove("open");
+      renderItems();
+    });
+
+    /* Car Detail & Delete */
+    function updateSlider() {
+      if (!currentDetailCar) return;
+      const photos =
+        Array.isArray(currentDetailCar.photos) && currentDetailCar.photos.length
+          ? currentDetailCar.photos
+          : ["https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75"];
+      if (currentPhotoIdx < 0) currentPhotoIdx = photos.length - 1;
+      if (currentPhotoIdx >= photos.length) currentPhotoIdx = 0;
+
+      document.getElementById("sliderImg").src = photos[currentPhotoIdx];
+      document.getElementById("sliderCounter").textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
+    }
+
+    function openCarDetail(car) {
+      currentDetailCar = car;
+      currentPhotoIdx = 0;
+
+      document.getElementById("detailTitle").textContent = car.title || "";
+      document.getElementById("detailPrice").textContent = car.price || "Kelishiladi";
+      document.getElementById("detailYear").textContent = `📅 ${formatYear(car.year)}`;
+      document.getElementById("detailMileage").textContent = `🛣️ ${formatMileage(car.mileage)}`;
+      document.getElementById("detailCategory").textContent = `🏷️ ${car.category || "Avto"}`;
+      document.getElementById("detailLocation").textContent = `📍 ${car.location || ""}`;
+      document.getElementById("detailDesc").textContent = car.description || "";
+      document.getElementById("detailSeller").textContent = `👤 ${car.contact_name || "Sotuvchi"}`;
+      document.getElementById("detailPhoneText").textContent = `📞 ${car.phone || ""}`;
+      document.getElementById("detailCallLink").href = `tel:${car.phone || ""}`;
+
+      updateSlider();
+      document.getElementById("carDetailModal").classList.add("open");
+    }
+
+    document.getElementById("prevPhotoBtn").addEventListener("click", () => {
+      currentPhotoIdx -= 1;
+      updateSlider();
+    });
+
+    document.getElementById("nextPhotoBtn").addEventListener("click", () => {
+      currentPhotoIdx += 1;
+      updateSlider();
+    });
+
+    // Barmoq bilan surish (swipe)
+    let touchStartX = 0;
+    document.getElementById("sliderBox").addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+    document.getElementById("sliderBox").addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 35) {
+        currentPhotoIdx += diff < 0 ? 1 : -1;
+        updateSlider();
+      }
+    });
+
+    document.getElementById("closeDetailModal").addEventListener("click", () => {
+      document.getElementById("carDetailModal").classList.remove("open");
+    });
+
+    document.getElementById("copyPhoneBtn").addEventListener("click", async () => {
+      if (!currentDetailCar?.phone) return;
+      try {
+        await navigator.clipboard.writeText(currentDetailCar.phone);
+        document.getElementById("copyPhoneBtn").textContent = "Nusxalandi!";
+        setTimeout(() => {
+          document.getElementById("copyPhoneBtn").textContent = "Nusxalash";
+        }, 1500);
+      } catch {}
+    });
+
+    document.getElementById("itemsList").addEventListener("click", (e) => {
+      const delBtn = e.target.closest(".btn-delete-user");
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.deleteId;
+        userCarsData = userCarsData.filter((c) => c.id !== id);
+        saveUserCars();
+        renderItems();
+        return;
+      }
+
+      if (e.target.closest('[data-stop-open="1"]')) return;
+
+      const carCard = e.target.closest(".car-card");
+      if (carCard) {
+        const car = getAllCars().find((c) => c.id === carCard.dataset.carId);
+        if (car) openCarDetail(car);
+      }
+    });
+
+    document.getElementById("sectionTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sec-btn");
+      if (!btn) return;
+      setSection(btn.dataset.section);
+    });
 
     document.getElementById("btnAll").addEventListener("click", () => setMode(false));
     document.getElementById("btnSearch").addEventListener("click", () => setMode(true));
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
       searchQuery = e.target.value;
-      renderJobs();
+      renderItems();
     });
 
     document.getElementById("filters").addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-btn");
       if (!btn) return;
       activeCategory = btn.dataset.category;
-      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderJobs();
+      renderFilters();
+      renderItems();
     });
 
-    async function loadJobs() {
+    async function initApp() {
+      loadUserCars();
       try {
         const res = await fetch(`./jobs.json?v=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        allJobs = Array.isArray(data) ? data : [];
+        jobsData = Array.isArray(data) ? data : [];
       } catch {
-        allJobs = [];
+        jobsData = [];
       }
-      renderJobs();
-      hideSplash();
+      renderFilters();
+      renderItems();
+      hideSplashAfter2500ms();
     }
 
-    loadJobs();
+    initApp();
   </script>
 </body>
 </html>
