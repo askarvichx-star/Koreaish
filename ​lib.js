@@ -1,95 +1,166 @@
-// lib.js — Barcha modullar uchun universal kutubxona
+export const SUPABASE_CONFIG = {
+  url: "https://lzxczttrxpgfjddslcia.supabase.co",
+  publishableKey: "Sb_publishable_MpCE3TUuzBsgBS0Z_tY4LA_1itl4u87",
+  table: "listings",
+  enabled: true
+};
 
-export const KOREA_CITIES = [
-  { name: "Butun Koreya", lat: 36.3504, lng: 127.8500, zoom: 7 },
-  { name: "Seoul", lat: 37.5665, lng: 126.9780, zoom: 10 },
-  { name: "Incheon", lat: 37.4563, lng: 126.7052, zoom: 10 },
-  { name: "Gyeonggi (Suwon)", lat: 37.2636, lng: 127.0286, zoom: 9 },
-  { name: "Daejeon", lat: 36.3504, lng: 127.3845, zoom: 10 },
-  { name: "Gwangju", lat: 35.1595, lng: 126.8526, zoom: 10 },
-  { name: "Daegu", lat: 35.8714, lng: 128.6014, zoom: 10 },
-  { name: "Gyeongsan", lat: 35.8251, lng: 128.7415, zoom: 11 },
-  { name: "Busan", lat: 35.1796, lng: 129.0756, zoom: 10 },
-  { name: "Ulsan", lat: 35.5384, lng: 129.3114, zoom: 10 },
-  { name: "Pohang", lat: 36.0190, lng: 129.3435, zoom: 10 },
-  { name: "Changwon", lat: 35.2281, lng: 128.6811, zoom: 10 },
-  { name: "Jeonju", lat: 35.8242, lng: 127.1480, zoom: 10 },
-  { name: "Cheonan", lat: 36.8151, lng: 127.1139, zoom: 10 },
-  { name: "Jeju", lat: 33.4996, lng: 126.5312, zoom: 9 }
-];
+const LOCAL_PREFIX = "koreaish_cache_";
 
-export function haversineKm(lat1, lon1, lat2, lon2) {
-  if ([lat1, lon1, lat2, lon2].some((n) => typeof n !== "number" || Number.isNaN(n))) return 0;
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+function localKey(section) {
+  return `${LOCAL_PREFIX}${section}`;
 }
 
-export function compressImage(file, maxWidth = 900, quality = 0.72) {
-  return new Promise((resolve) => {
-    if (!file || !file.type?.startsWith("image/")) return resolve(null);
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
-        canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = () => resolve(null);
-      img.src = ev.target.result;
-    };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
-  });
-}
-
-export async function compressManyImages(fileList, maxCount = 6, maxWidth = 900, quality = 0.72) {
-  const files = Array.from(fileList || []).slice(0, maxCount);
-  const results = [];
-  for (const file of files) {
-    const compressed = await compressImage(file, maxWidth, quality);
-    if (compressed) results.push(compressed);
-  }
-  return results;
-}
-
-export function loadLocalList(key) {
+export function readLocal(section) {
   try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const raw = localStorage.getItem(localKey(section));
+    return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 
-export function saveLocalList(key, list) {
+export function writeLocal(section, items) {
   try {
-    localStorage.setItem(key, JSON.stringify(list));
-    return true;
+    localStorage.setItem(localKey(section), JSON.stringify(items));
   } catch {
-    if (Array.isArray(list) && list.length > 1) {
-      list.pop();
-      try {
-        localStorage.setItem(key, JSON.stringify(list));
-        return true;
-      } catch {
-        return false;
-      }
-    }
-    return false;
+    // storage to'lgan yoki bloklangan holatlar uchun
   }
 }
 
-export function sanitizePhone(phone) {
-  return String(phone || "").replace(/[^\d+]/g, "");
+export function isCloudEnabled() {
+  return Boolean(
+    SUPABASE_CONFIG.enabled &&
+      SUPABASE_CONFIG.url &&
+      SUPABASE_CONFIG.publishableKey
+  );
+}
+
+function getHeaders() {
+  return {
+    apikey: SUPABASE_CONFIG.publishableKey,
+    Authorization: `Bearer ${SUPABASE_CONFIG.publishableKey}`,
+    "Content-Type": "application/json",
+    Prefer: "return=representation"
+  };
+}
+
+export async function fetchSectionItems(section) {
+  const localItems = readLocal(section);
+
+  if (!isCloudEnabled()) {
+    return localItems;
+  }
+
+  try {
+    const endpoint =
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}` +
+      `?section=eq.${encodeURIComponent(section)}&order=created_at.desc`;
+
+    const res = await fetch(endpoint, {
+      method: "GET",
+      headers: getHeaders()
+    });
+
+    if (!res.ok) {
+      throw new Error(`Supabase GET error: ${res.status}`);
+    }
+
+    const rows = await res.json();
+    const items = Array.isArray(rows)
+      ? rows.map((row) => ({
+          id: row.id,
+          createdAt: row.created_at,
+          ...(row.payload || {})
+        }))
+      : [];
+
+    writeLocal(section, items);
+    return items;
+  } catch (err) {
+    console.warn(`[${section}] Cloud o'qishda muammo, localStorage ishlatildi:`, err);
+    return localItems;
+  }
+}
+
+export async function createSectionItem(section, itemData) {
+  const id =
+    itemData.id ||
+    `${section}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+  const payload = { ...itemData };
+  delete payload.id;
+  delete payload.createdAt;
+
+  const newItem = {
+    id,
+    ...payload,
+    createdAt: new Date().toISOString()
+  };
+
+  // Avval lokal keshni yangilaymiz
+  const current = readLocal(section);
+  writeLocal(section, [newItem, ...current]);
+
+  if (!isCloudEnabled()) {
+    return newItem;
+  }
+
+  try {
+    const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify([
+        {
+          id,
+          section,
+          payload
+        }
+      ])
+    });
+
+    if (!res.ok) {
+      throw new Error(`Supabase POST error: ${res.status}`);
+    }
+
+    const rows = await res.json();
+    const savedRow = Array.isArray(rows) && rows[0] ? rows[0] : null;
+
+    return savedRow
+      ? { id: savedRow.id, createdAt: savedRow.created_at, ...(savedRow.payload || payload) }
+      : newItem;
+  } catch (err) {
+    console.warn(`[${section}] Cloud yozishda muammo, lokalda saqlandi:`, err);
+    return newItem;
+  }
+}
+
+export async function deleteSectionItem(section, id) {
+  const filtered = readLocal(section).filter((item) => item.id !== id);
+  writeLocal(section, filtered);
+
+  if (!isCloudEnabled()) {
+    return true;
+  }
+
+  try {
+    const endpoint =
+      `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}` +
+      `?id=eq.${encodeURIComponent(id)}&section=eq.${encodeURIComponent(section)}`;
+
+    const res = await fetch(endpoint, {
+      method: "DELETE",
+      headers: getHeaders()
+    });
+
+    if (!res.ok) {
+      throw new Error(`Supabase DELETE error: ${res.status}`);
+    }
+
+    return true;
+  } catch (err) {
+    console.warn(`[${section}] Cloud o'chirishda muammo:`, err);
+    return false;
+  }
 }
