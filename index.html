@@ -3,201 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Koreaish — Avto, Qismlar va E'lonlar</title>
+  <title>Koreaish — Bosh sahifa</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 18px 14px 40px; }
-    .container { max-width: 720px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .title { font-size: 20px; font-weight: 800; color: #e3b341; }
-    .controls { display: flex; gap: 8px; align-items: center; }
-    .back-link { text-decoration: none; background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
-    .lang-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    body { background: #0d1117; color: #f0f6fc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    
+    /* 2.5 soniyalik Splash screen / Promo banner */
+    .splash-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: #0d1117;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .splash-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .splash-img {
+      max-width: 280px;
+      width: 100%;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .splash-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: #e3b341;
+      max-width: 360px;
+      line-height: 1.4;
+    }
+
+    /* Asosiy card */
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .brand { font-size: 22px; font-weight: 800; color: #e3b341; }
+    .lang-box { display: flex; gap: 6px; }
+    .lang-btn { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .lang-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
-    .search-input { width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 12px 14px; color: #f0f6fc; font-size: 14px; margin-bottom: 12px; outline: none; }
-    .search-input:focus { border-color: #388bfd; }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
-    .cat-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .cat-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
-    .list { display: flex; flex-direction: column; gap: 12px; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-    .card-title { font-size: 16px; font-weight: 800; }
-    .badge { background: rgba(227, 179, 65, 0.15); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.35); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .card-meta { font-size: 13px; color: #8b949e; margin-bottom: 10px; line-height: 1.4; }
-    .card-price { font-size: 14px; font-weight: 700; color: #3fb950; margin-bottom: 12px; }
-    .apply-btn { display: inline-block; text-decoration: none; background: #1f6feb; color: #ffffff; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .desc { color: #8b949e; font-size: 14px; line-height: 1.55; margin-bottom: 22px; }
+    .actions { display: flex; flex-direction: column; gap: 12px; }
+    .btn { display: block; text-align: center; text-decoration: none; padding: 14px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; transition: 0.15s ease; }
+    .btn-primary { background: #1f6feb; color: #ffffff; }
+    .btn-secondary { background: #0d1117; color: #f0f6fc; border: 1px solid #30363d; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="title" id="pageTitle">Koreaish & Korea_avtoo</div>
-      <div class="controls">
-        <a href="./index.html" class="back-link" id="backBtn">Bosh sahifa</a>
-        <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
-        <button type="button" class="lang-btn" data-lang="ru">RU</button>
+
+  <!-- 2.5 Soniyalik reklama/banner oynasi -->
+  <div class="splash-overlay" id="splashScreen">
+    <img src="https://via.placeholder.com/600x400/161b22/e3b341?text=Koreaish" alt="Banner" class="splash-img" id="splashImg" />
+    <div class="splash-text" id="splashText">Biz bilan oson soting va oson sotib oling</div>
+  </div>
+
+  <!-- Asosiy Bosh Sahifa -->
+  <div class="card">
+    <div class="top-bar">
+      <div class="brand">Koreaish</div>
+      <div class="lang-box">
+        <button type="button" class="lang-btn active" onclick="setLang('uz')">UZ</button>
+        <button type="button" class="lang-btn" onclick="setLang('ru')">RU</button>
       </div>
     </div>
 
-    <input type="text" id="searchInput" class="search-input" placeholder="Avto, ehtiyot qism, auksion yoki ish qidirish..." />
+    <p class="desc" id="heroDesc">
+      Avtomobillar, ishlatilgan buyumlar, do‘stlar joylashuvi, kutubxona va ish e'lonlari platformasi.
+    </p>
 
-    <div class="cats" id="catsBar"></div>
-    <div class="list" id="itemsList"></div>
+    <div class="actions">
+      <a href="./app.html" class="btn btn-primary" id="openAppBtn">Katalog va e'lonlarni ochish</a>
+      <a href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" class="btn btn-secondary" id="openBotBtn">Telegram botga o‘tish</a>
+    </div>
   </div>
 
   <script>
-    const CATEGORIES = [
-      { id: "all", uz: "Barchasi", ru: "Все" },
-      { id: "auto", uz: "🚗 Avtomobillar (Auksion)", ru: "🚗 Автомобили (Аукцион)" },
-      { id: "parts", uz: "🔧 Ishlatilgan OEM Qismlar", ru: "🔧 Б/У OEM Запчасти" },
-      { id: "jobs", uz: "💼 Ish e'lonlari", ru: "💼 Вакансии" }
-    ];
-
-    const ITEMS = [
-      {
-        cat: "auto",
-        badgeUz: "Auksion / Eksport",
-        badgeRu: "Аукцион / Экспорт",
-        uzTitle: "Avtomobillar auksion lotlari (Koreya auksionlari)",
-        ruTitle: "Автомобильные аукционные лоты (Аукционы Кореи)",
-        uzMeta: "Yo‘nalish: MDH, BAA, Yevropa • Shikastlangan / Ishlatilgan avto zakazga",
-        ruMeta: "Направление: СНГ, ОАЭ, Европа • Б/У и поврежденные авто под заказ",
-        uzPrice: "Narx: Auksion narxi bo‘yicha",
-        ruPrice: "Цена: По ставкам аукциона"
-      },
-      {
-        cat: "parts",
-        badgeUz: "Ishlatilgan OEM",
-        badgeRu: "Б/У OEM",
-        uzTitle: "Farlar, rul reykasi, reduktor va korpus qismlari",
-        ruTitle: "Фары, рулевые рейки, редукторы и кузовные детали",
-        uzMeta: "Holati: Original tekshirilgan b/u qismlar • Korea auksion/razborka",
-        ruMeta: "Состояние: Оригинальные проверенные б/у детали из Кореи",
-        uzPrice: "Narx: Kelishuv asosida",
-        ruPrice: "Цена: По договоренности"
-      },
-      {
-        cat: "parts",
-        badgeUz: "Deteyling / Parovka",
-        badgeRu: "Детейлинг / Полировка",
-        uzTitle: "Keramik parovka pastalari va deteyling buyumlari",
-        ruTitle: "Керамические полировальные пасты и автохимия",
-        uzMeta: "Turi: Premium sifatli polirovka va kuzov parvarish vositalari",
-        ruMeta: "Тип: Премиальная автохимия и средства ухода за кузовом",
-        uzPrice: "Narx: Ulgurji va donalab",
-        ruPrice: "Цена: Оптом и в розницу"
-      },
-      {
-        cat: "jobs",
-        badgeUz: "Qurilish / Kema",
-        badgeRu: "Стройка / Верфь",
-        uzTitle: "Payvandlash va iskala (scaffolding) ishchisi",
-        ruTitle: "Сварщик и сборщик лесов",
-        uzMeta: "Hudud: Geoje / Changwon • Tajriba talab qilinadi",
-        ruMeta: "Регион: Кодже / Чханвон • Требуется опыт",
-        uzPrice: "Maosh: Kelishuv asosida",
-        ruPrice: "Оплата: По договоренности"
-      },
-      {
-        cat: "jobs",
-        badgeUz: "Zavod",
-        badgeRu: "Завод",
-        uzTitle: "Zavod / Ishlab chiqarish liniyasi xodimi",
-        ruTitle: "Рабочий производственной линии",
-        uzMeta: "Hudud: Gyeongsan / Daegu • Smenali ish",
-        ruMeta: "Регион: Кёнсан / Тэгу • Сменный график",
-        uzPrice: "Maosh: Kelishuv asosida",
-        ruPrice: "Оплата: По договоренности"
+    // 2.5 soniyadan (2500 millisoniya) keyin bannerni yopish
+    setTimeout(() => {
+      const splash = document.getElementById("splashScreen");
+      if (splash) {
+        splash.classList.add("hidden");
       }
-    ];
+    }, 2500);
 
-    const UI = {
+    const I18N = {
       uz: {
-        back: "Bosh sahifa",
-        placeholder: "Avto, ehtiyot qism, auksion yoki ish qidirish...",
-        apply: "Bot orqali bog‘lanish",
-        empty: "Ma'lumot topilmadi."
+        splash: "Biz bilan oson soting va oson sotib oling",
+        desc: "Avtomobillar, ishlatilgan buyumlar, do‘stlar joylashuvi, kutubxona va ish e'lonlari platformasi.",
+        appBtn: "Katalog va e'lonlarni ochish",
+        botBtn: "Telegram botga o‘tish"
       },
       ru: {
-        back: "Главная",
-        placeholder: "Поиск авто, запчастей, аукциона или работы...",
-        apply: "Связаться через бот",
-        empty: "Ничего не найдено."
+        splash: "Продавайте и покупайте легко вместе с нами",
+        desc: "Платформа автомобилей, б/у вещей, локаций друзей, библиотеки и вакансий.",
+        appBtn: "Открыть каталог и объявления",
+        botBtn: "Перейти в бот"
       }
     };
 
-    let currentLang = localStorage.getItem("koreaish_lang") || "uz";
-    let currentCat = "all";
-
-    function renderCats() {
-      const bar = document.getElementById("catsBar");
-      bar.innerHTML = CATEGORIES.map((c) => `
-        <button type="button" class="cat-btn ${currentCat === c.id ? "active" : ""}" data-cat="${c.id}">
-          ${currentLang === "uz" ? c.uz : c.ru}
-        </button>
-      `).join("");
-
-      bar.querySelectorAll(".cat-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          currentCat = btn.dataset.cat;
-          renderAll();
-        });
+    function setLang(lang) {
+      const t = I18N[lang] || I18N.uz;
+      document.getElementById("splashText").textContent = t.splash;
+      document.getElementById("heroDesc").textContent = t.desc;
+      document.getElementById("openAppBtn").textContent = t.appBtn;
+      document.getElementById("openBotBtn").textContent = t.botBtn;
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.textContent.toLowerCase() === lang);
       });
+      localStorage.setItem("koreaish_lang", lang);
     }
 
-    function renderItems() {
-      const t = UI[currentLang] || UI.uz;
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const filtered = ITEMS.filter((item) => {
-        const catOk = currentCat === "all" || item.cat === currentCat;
-        const hay = `${item.uzTitle} ${item.ruTitle} ${item.uzMeta} ${item.ruMeta} ${item.badgeUz} ${item.badgeRu}`.toLowerCase();
-        const searchOk = !q || hay.includes(q);
-        return catOk && searchOk;
-      });
-
-      const list = document.getElementById("itemsList");
-      if (!filtered.length) {
-        list.innerHTML = `<div style="text-align:center; color:#8b949e; padding:20px;">${t.empty}</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map((item) => `
-        <div class="card">
-          <div class="card-top">
-            <div class="card-title">${currentLang === "uz" ? item.uzTitle : item.ruTitle}</div>
-            <span class="badge">${currentLang === "uz" ? item.badgeUz : item.badgeRu}</span>
-          </div>
-          <div class="card-meta">${currentLang === "uz" ? item.uzMeta : item.ruMeta}</div>
-          <div class="card-price">${currentLang === "uz" ? item.uzPrice : item.ruPrice}</div>
-          <a href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" class="apply-btn">${t.apply}</a>
-        </div>
-      `).join("");
-    }
-
-    function renderAll() {
-      const t = UI[currentLang] || UI.uz;
-      document.getElementById("backBtn").textContent = t.back;
-      document.getElementById("searchInput").placeholder = t.placeholder;
-      document.querySelectorAll(".lang-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.lang === currentLang);
-      });
-      renderCats();
-      renderItems();
-    }
-
-    document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentLang = btn.dataset.lang;
-        localStorage.setItem("koreaish_lang", currentLang);
-        renderAll();
-      });
-    });
-
-    document.getElementById("searchInput").addEventListener("input", renderItems);
-
-    renderAll();
+    const savedLang = localStorage.getItem("koreaish_lang") || "uz";
+    setLang(savedLang);
   </script>
 </body>
 </html>
