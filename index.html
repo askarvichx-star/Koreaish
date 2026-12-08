@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Koreya E'lonlar & Xarita</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>Koreaish — Koreyadagi E'lonlar va VIP Reklama</title>
   <style>
     * {
       box-sizing: border-box;
@@ -16,1477 +15,419 @@
     body {
       background: #0d1117;
       color: #f0f6fc;
-      padding: 16px 16px 96px;
+      padding: 20px 16px 48px;
     }
 
-    /* Splash 2.5s */
-    .splash-screen {
-      position: fixed;
-      inset: 0;
-      background: #0d1117;
-      z-index: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-
-    .splash-screen.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .splash-card {
-      width: 100%;
-      max-width: 420px;
-      background: linear-gradient(145deg, #161b22 0%, #1d2636 100%);
-      border: 1px solid #30363d;
-      border-radius: 20px;
-      padding: 26px 20px;
-      text-align: center;
-    }
-
-    .splash-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .splash-sub {
-      font-size: 14px;
-      color: #b1bac4;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 740px;
+    .wrap {
+      max-width: 780px;
       margin: 0 auto;
     }
 
-    .header {
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .title {
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .count {
-      font-size: 13px;
-      color: #8b949e;
-      background: #161b22;
-      border: 1px solid #30363d;
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .section-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .sec-btn {
-      background: #161b22;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sec-btn.active {
-      background: #1f6feb;
-      color: #ffffff;
-      border-color: #1f6feb;
-    }
-
-    /* All-Korea Map & Nearby Controls */
-    .map-panel {
-      display: none;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .map-panel.show {
-      display: block;
-    }
-
-    .map-controls-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .btn-gps {
-      background: #12261e;
-      color: #3fb950;
-      border: 1px solid #238636;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .city-jump {
-      background: #0d1117;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    .radius-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .rad-btn {
-      background: #0d1117;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .rad-btn.active {
-      background: #1f6feb;
-      color: #fff;
-      border-color: #1f6feb;
-    }
-
-    #koreaMap {
-      width: 100%;
-      height: 310px;
-      border-radius: 14px;
-      border: 1px solid #30363d;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .gps-status {
-      font-size: 12px;
-      color: #8b949e;
-      margin-top: 8px;
-    }
-
-    /* Search Panel */
-    .search-panel {
-      display: none;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .search-panel.open {
-      display: block;
-    }
-
-    .search-input {
-      width: 100%;
-      background: #0d1117;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
-      outline: none;
-      margin-bottom: 10px;
-    }
-
-    .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .filter-btn {
-      background: #0d1117;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .filter-btn.active {
-      background: #1f6feb;
-      color: #ffffff;
-      border-color: #1f6feb;
-    }
-
-    /* Cards */
-    .card, .media-card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      margin-bottom: 14px;
-    }
-
-    .card {
-      padding: 16px;
-    }
-
-    .media-card {
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+      margin-bottom: 18px;
       gap: 10px;
-      margin-bottom: 10px;
     }
 
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.35;
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
 
-    .badge {
-      background: #12261e;
+    .brand span {
       color: #3fb950;
-      border: 1px solid #238636;
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
+    }
+
+    .btn-enter {
+      text-decoration: none;
+      background: #1f6feb;
+      color: #ffffff;
+      border: 1px solid #388bfd;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
       white-space: nowrap;
     }
 
-    .meta {
-      font-size: 13px;
-      color: #c9d1d9;
-      margin-bottom: 10px;
-      line-height: 1.55;
+    /* Hero / Kirish reklama qismi */
+    .hero {
+      background: linear-gradient(145deg, #161b22 0%, #1b2432 100%);
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
     }
 
-    .desc {
+    .hero-tag {
+      display: inline-block;
+      background: rgba(63, 185, 80, 0.14);
+      color: #3fb950;
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
       font-size: 14px;
       color: #b1bac4;
-      line-height: 1.5;
-      margin-bottom: 12px;
+      line-height: 1.55;
+      margin-bottom: 16px;
     }
 
-    .contact-box {
-      background: #0d1117;
-      border: 1px solid #21262d;
-      border-radius: 12px;
-      padding: 10px 12px;
+    .hero-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: #c9d1d9;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .btn-contact {
-      display: block;
-      width: 100%;
-      text-align: center;
+    .btn-primary {
       text-decoration: none;
-      background: #161b22;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cover-wrap {
-      position: relative;
-      width: 100%;
-      height: 205px;
-      background: #0d1117;
-    }
-
-    .cover-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .photo-count {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      background: rgba(13, 17, 23, 0.85);
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .card-body {
-      padding: 14px 16px 16px;
-    }
-
-    .stats-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0d1117;
-      border: 1px solid #21262d;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-
-    .price-main {
-      font-size: 17px;
-      font-weight: 800;
-      color: #3fb950;
-    }
-
-    .pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      background: #161b22;
-      color: #e6edf3;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .actions-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn-delete {
-      background: transparent;
-      color: #f85149;
-      border: 1px solid #5a2224;
-      border-radius: 12px;
-      padding: 0 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Floating + button */
-    .fab-add {
-      display: none;
-      position: fixed;
-      right: 18px;
-      bottom: 78px;
-      width: 54px;
-      height: 54px;
-      border-radius: 999px;
-      background: #1f6feb;
-      color: #ffffff;
-      border: 2px solid #388bfd;
-      font-size: 28px;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
-      z-index: 120;
-    }
-
-    .fab-add.show {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 350;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 740px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #161b22;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      border: 1px solid #30363d;
-      padding: 18px 16px 28px;
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .btn-x {
-      background: #0d1117;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .field {
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: #8b949e;
-      margin-bottom: 5px;
-    }
-
-    .input, .select, .textarea {
-      width: 100%;
-      background: #0d1117;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .textarea {
-      min-height: 72px;
-      resize: vertical;
-    }
-
-    .grid-2, .grid-3 {
-      display: grid;
-      gap: 8px;
-    }
-
-    .grid-2 { grid-template-columns: 1fr 1fr; }
-    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
-
-    @media (max-width: 520px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
-
-    .preview-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 6px 0;
-    }
-
-    .preview-thumb {
-      width: 72px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid #30363d;
-      flex-shrink: 0;
-    }
-
-    .btn-submit {
-      width: 100%;
-      margin-top: 8px;
       background: #1f6feb;
       color: #ffffff;
       border: 1px solid #1f6feb;
+      padding: 12px 18px;
       border-radius: 12px;
-      padding: 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      cursor: pointer;
     }
 
-    .slider-box {
-      position: relative;
-      width: 100%;
-      height: 235px;
+    .btn-secondary {
+      text-decoration: none;
       background: #0d1117;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
+      color: #e6edf3;
       border: 1px solid #30363d;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
     }
 
-    .slider-img {
+    /* VIP Reklama Bloki */
+    .vip-section {
+      margin-bottom: 20px;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .sec-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .vip-badge-top {
+      background: linear-gradient(90deg, #d29922, #e3b341);
+      color: #0d1117;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .vip-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .vip-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .vip-card {
+      background: #161b22;
+      border: 1px solid rgba(227, 179, 65, 0.45);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vip-img-wrap {
+      position: relative;
+      height: 175px;
+      background: #0d1117;
+    }
+
+    .vip-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .slider-btn {
+    .vip-tag {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(13, 17, 23, 0.8);
-      color: #ffffff;
-      border: 1px solid #30363d;
+      top: 10px;
+      left: 10px;
+      background: #e3b341;
+      color: #0d1117;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
       border-radius: 999px;
-      width: 36px;
-      height: 36px;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
-    .slider-btn.prev { left: 10px; }
-    .slider-btn.next { right: 10px; }
-
-    .slider-counter {
+    .vip-area {
       position: absolute;
-      left: 50%;
       bottom: 10px;
-      transform: translateX(-50%);
+      right: 10px;
       background: rgba(13, 17, 23, 0.85);
       color: #f0f6fc;
       border: 1px solid #30363d;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
-    .detail-actions {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 8px;
+    .vip-body {
+      padding: 14px 15px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
     }
 
-    .btn-copy {
-      background: #0d1117;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
+    .vip-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #3fb950;
+      margin-bottom: 6px;
+    }
+
+    .vip-title {
+      font-size: 16px;
       font-weight: 700;
-      cursor: pointer;
+      margin-bottom: 6px;
+      line-height: 1.35;
     }
 
-    .empty {
-      text-align: center;
-      padding: 32px 16px;
-      color: #8b949e;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
+    .vip-desc {
+      font-size: 13px;
+      color: #b1bac4;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      flex: 1;
     }
 
-    .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #161b22;
-      border-top: 1px solid #30363d;
-      padding: 8px 12px;
-      z-index: 250;
-    }
-
-    .bottom-inner {
-      max-width: 740px;
-      margin: 0 auto;
+    .vip-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .nav-btn {
-      background: #0d1117;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
+    .btn-call {
+      text-align: center;
+      text-decoration: none;
       background: #1f6feb;
       color: #ffffff;
-      border-color: #1f6feb;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-open-app {
+      text-align: center;
+      text-decoration: none;
+      background: #0d1117;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Bo'limlar qisqa ko'rinishi */
+    .modules-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .mod-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .mod-list {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .mod-link {
+      text-decoration: none;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 12px;
+      color: #f0f6fc;
+      display: block;
+    }
+
+    .mod-link strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .mod-link span {
+      font-size: 12px;
+      color: #8b949e;
+    }
+
+    .vip-inquiry {
+      background: #161b22;
+      border: 1px dashed #30363d;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #c9d1d9;
     }
   </style>
 </head>
 <body>
-  <div class="splash-screen" id="splashScreen">
-    <div class="splash-card">
-      <div class="splash-title">Biz bilan e'lonlaringizni joylang</div>
-      <div class="splash-sub">Butun Koreya e'lonlari va xaritasi yuklanmoqda...</div>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Korea<span>ish</span></div>
+      <a href="./app.html" class="btn-enter">E'lonlarga kirish →</a>
+    </div>
+
+    <section class="hero">
+      <div class="hero-tag">Koreya bo‘ylab platforma</div>
+      <h1 class="hero-title">Ishlar, mashinalar, xaritadagi buyumlar va kutubxona — bir joyda</h1>
+      <p class="hero-sub">
+        E’lonlarni ortiqcha ovoragarchiliksiz joylang, yaqin atrofdagi buyumlarni xaritada ko‘ring,
+        kitob sotib oling, ijaraga bering yoki bepul o‘qishga ulashing.
+      </p>
+      <div class="hero-actions">
+        <a href="./app.html" class="btn-primary">Barcha e'lonlarni ko‘rish</a>
+        <a href="./app.html?section=cars" class="btn-secondary">Mashinalar</a>
+        <a href="./app.html?section=used" class="btn-secondary">Xarita / Buyumlar</a>
+        <a href="./app.html?section=library" class="btn-secondary">Kutubxona</a>
+      </div>
+    </section>
+
+    <section class="vip-section">
+      <div class="sec-head">
+        <div class="sec-title">VIP / Tanlangan takliflar</div>
+        <div class="vip-badge-top">VIP O‘RIN</div>
+      </div>
+      <div class="vip-grid" id="vipGrid"></div>
+    </section>
+
+    <section class="modules-box">
+      <div class="sec-title">Bo‘limlar</div>
+      <div class="mod-list">
+        <a href="./app.html?section=jobs" class="mod-link">
+          <strong>💼 Ishlar</strong>
+          <span>Ish o‘rinlari va aloqa</span>
+        </a>
+        <a href="./app.html?section=cars" class="mod-link">
+          <strong>🚗 Mashinalar</strong>
+          <span>Savdo va eksport takliflari</span>
+        </a>
+        <a href="./app.html?section=used" class="mod-link">
+          <strong>🗺️ Buyumlar</strong>
+          <span>Butun Koreya xaritasi</span>
+        </a>
+        <a href="./app.html?section=library" class="mod-link">
+          <strong>📚 Kutubxona</strong>
+          <span>Sotuv, ijara, bepul o‘qish</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="vip-inquiry">
+      <div><strong>VIP reklama joylash:</strong> Kirish sahifasida birinchi bo‘lib ko‘rinadigan o‘rin uchun bog‘laning.</div>
+      <a href="tel:+821041013301" class="btn-call">Bog‘lanish</a>
     </div>
   </div>
 
-  <div class="container">
-    <div class="header">
-      <div class="title">Koreya E'lonlar</div>
-      <div class="count" id="itemCount">0 ta e'lon</div>
-    </div>
-
-    <div class="section-tabs" id="sectionTabs">
-      <button type="button" class="sec-btn active" data-section="jobs">Ishlar</button>
-      <button type="button" class="sec-btn" data-section="cars">Mashinalar</button>
-      <button type="button" class="sec-btn" data-section="used">Buyumlar (Xarita)</button>
-    </div>
-
-    <!-- Butun Koreya xaritasi -->
-    <div class="map-panel" id="mapPanel">
-      <div class="map-controls-top">
-        <button type="button" class="btn-gps" id="btnLocateMe">📍 Mening joylashuvim</button>
-        <select id="cityJumpSelect" class="city-jump" title="Hududga o'tish">
-          <option value="36.3504,127.8500,7">Butun Koreya</option>
-          <option value="37.5665,126.9780,10">Seoul</option>
-          <option value="37.4563,126.7052,10">Incheon</option>
-          <option value="37.2636,127.0286,9">Gyeonggi (Suwon)</option>
-          <option value="36.3504,127.3845,10">Daejeon</option>
-          <option value="35.1595,126.8526,10">Gwangju</option>
-          <option value="35.8714,128.6014,10">Daegu</option>
-          <option value="35.8251,128.7415,11">Gyeongsan</option>
-          <option value="35.1796,129.0756,10">Busan</option>
-          <option value="35.5384,129.3114,10">Ulsan</option>
-          <option value="36.0190,129.3435,10">Pohang</option>
-          <option value="35.2281,128.6811,10">Changwon</option>
-          <option value="35.8242,127.1480,10">Jeonju</option>
-          <option value="33.4996,126.5312,9">Jeju</option>
-        </select>
-      </div>
-      <div class="radius-row" id="radiusRow">
-        <button type="button" class="rad-btn" data-radius="15">15 km</button>
-        <button type="button" class="rad-btn" data-radius="30">30 km</button>
-        <button type="button" class="rad-btn" data-radius="70">70 km</button>
-        <button type="button" class="rad-btn active" data-radius="all">Butun Koreya</button>
-      </div>
-      <div id="koreaMap"></div>
-      <div class="gps-status" id="gpsStatus">Markaz: Butun Koreya (Gyeongsan nuqtasidan masofa hisoblanadi)</div>
-    </div>
-
-    <div class="search-panel" id="searchPanel">
-      <input
-        type="text"
-        class="search-input"
-        id="searchInput"
-        placeholder="Kalit so‘z, shahar, narx, yil, km yoki buyum bo‘yicha yozing..."
-      />
-      <div class="filters" id="filters"></div>
-    </div>
-
-    <div id="itemsList"></div>
-  </div>
-
-  <button type="button" class="fab-add" id="fabAddItem" title="E'lon joylash">+</button>
-
-  <!-- Mashina qo'shish oynasi -->
-  <div class="modal-backdrop" id="addCarModal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <div class="modal-title">Mashina e'lonini joylash</div>
-        <button type="button" class="btn-x" id="closeAddCarModal">Yopish</button>
-      </div>
-      <form id="carForm">
-        <div class="field">
-          <label for="carPhotos">Rasmlar (1–6 ta, birinchisi asosiy rasm)</label>
-          <input type="file" id="carPhotos" class="input" accept="image/*" multiple />
-          <div class="preview-strip" id="carPhotoPreview"></div>
-        </div>
-        <div class="field">
-          <label for="carTitle">Mashina nomi / modeli *</label>
-          <input type="text" id="carTitle" class="input" placeholder="Masalan: Hyundai Grandeur HG240" required />
-        </div>
-        <div class="grid-3">
-          <div class="field">
-            <label for="carPrice">Narxi *</label>
-            <input type="text" id="carPrice" class="input" placeholder="6,800,000 KRW" required />
-          </div>
-          <div class="field">
-            <label for="carYear">Yili *</label>
-            <input type="text" id="carYear" class="input" placeholder="2014 yil" required />
-          </div>
-          <div class="field">
-            <label for="carMileage">Yurgani (km) *</label>
-            <input type="text" id="carMileage" class="input" placeholder="142,000 km" required />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="carCategory">Kuzov turi</label>
-            <select id="carCategory" class="select">
-              <option value="Sedan">Sedan</option>
-              <option value="Krossover">Krossover</option>
-              <option value="Yuk mashinasi">Yuk mashinasi</option>
-              <option value="Mikroavtobus">Mikroavtobus</option>
-              <option value="Ixcham">Ixcham</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="carLocation">Shahar / Hudud *</label>
-            <input type="text" id="carLocation" class="input" placeholder="Gyeongsan / Daegu / Seoul" required />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="carContactName">Sotuvchi ismi</label>
-            <input type="text" id="carContactName" class="input" placeholder="Korea_avtoo" />
-          </div>
-          <div class="field">
-            <label for="carPhone">Telefon raqami *</label>
-            <input type="text" id="carPhone" class="input" placeholder="+821012345678" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="carDesc">Ma'lumot *</label>
-          <textarea id="carDesc" class="textarea" placeholder="Holati, hujjat yoki eksport haqida..." required></textarea>
-        </div>
-        <button type="submit" class="btn-submit">E'lonni joylash</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Ishlatilgan buyumlar (Oldi-sotdi + Xarita) qo'shish oynasi -->
-  <div class="modal-backdrop" id="addUsedModal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <div class="modal-title">Ishlatilgan buyum e'lonini joylash</div>
-        <button type="button" class="btn-x" id="closeAddUsedModal">Yopish</button>
-      </div>
-      <form id="usedForm">
-        <div class="field">
-          <label for="usedPhotos">Buyum rasmlari (1–6 ta, birinchisi asosiy rasm)</label>
-          <input type="file" id="usedPhotos" class="input" accept="image/*" multiple />
-          <div class="preview-strip" id="usedPhotoPreview"></div>
-        </div>
-        <div class="field">
-          <label for="usedTitle">Buyum nomi *</label>
-          <input type="text" id="usedTitle" class="input" placeholder="Masalan: Elektr perfarator / Avto fara / Velosiped" required />
-        </div>
-        <div class="grid-3">
-          <div class="field">
-            <label for="usedPrice">Narxi *</label>
-            <input type="text" id="usedPrice" class="input" placeholder="120,000 KRW" required />
-          </div>
-          <div class="field">
-            <label for="usedCondition">Holati *</label>
-            <select id="usedCondition" class="select">
-              <option value="Yaxshi ishlaydi">Yaxshi ishlaydi</option>
-              <option value="Deyarli yangi">Deyarli yangi</option>
-              <option value="Ishlatilgan">Ishlatilgan</option>
-              <option value="Ta'mir talab">Ta'mir talab</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="usedCategory">Toifa</label>
-            <select id="usedCategory" class="select">
-              <option value="Avto qism">Avto qism</option>
-              <option value="Elektronika">Elektronika</option>
-              <option value="Asbob-uskuna">Asbob-uskuna</option>
-              <option value="Uy-ro‘zg‘or">Uy-ro‘zg‘or</option>
-              <option value="Boshqa">Boshqa</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="usedCity">Shahar (Butun Koreya) *</label>
-            <select id="usedCity" class="select">
-              <option value="Seoul" data-lat="37.5665" data-lng="126.9780">Seoul</option>
-              <option value="Incheon" data-lat="37.4563" data-lng="126.7052">Incheon</option>
-              <option value="Suwon (Gyeonggi)" data-lat="37.2636" data-lng="127.0286">Suwon (Gyeonggi)</option>
-              <option value="Daejeon" data-lat="36.3504" data-lng="127.3845">Daejeon</option>
-              <option value="Gwangju" data-lat="35.1595" data-lng="126.8526">Gwangju</option>
-              <option value="Daegu" data-lat="35.8714" data-lng="128.6014">Daegu</option>
-              <option value="Gyeongsan" data-lat="35.8251" data-lng="128.7415">Gyeongsan</option>
-              <option value="Busan" data-lat="35.1796" data-lng="129.0756">Busan</option>
-              <option value="Ulsan" data-lat="35.5384" data-lng="129.3114">Ulsan</option>
-              <option value="Pohang" data-lat="36.0190" data-lng="129.3435">Pohang</option>
-              <option value="Changwon" data-lat="35.2281" data-lng="128.6811">Changwon</option>
-              <option value="Jeonju" data-lat="35.8242" data-lng="127.1480">Jeonju</option>
-              <option value="Jeju" data-lat="33.4996" data-lng="126.5312">Jeju</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="usedPhone">Telefon raqami *</label>
-            <input type="text" id="usedPhone" class="input" placeholder="+821012345678" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="usedDesc">Tavsif *</label>
-          <textarea id="usedDesc" class="textarea" placeholder="Qayerda beriladi, kelishuv yoki qo‘shimcha ma'lumot..." required></textarea>
-        </div>
-        <button type="submit" class="btn-submit">Xaritaga va ro‘yxatga joylash</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Ichki ko'rish oynasi (rasm o'tkazish + bog'lanish) -->
-  <div class="modal-backdrop" id="detailModal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <div class="modal-title" id="detailTitle">E'lon</div>
-        <button type="button" class="btn-x" id="closeDetailModal">Yopish</button>
-      </div>
-      <div class="slider-box" id="sliderBox">
-        <img id="sliderImg" class="slider-img" src="" alt="" />
-        <button type="button" class="slider-btn prev" id="prevPhotoBtn">‹</button>
-        <button type="button" class="slider-btn next" id="nextPhotoBtn">›</button>
-        <div class="slider-counter" id="sliderCounter">1 / 1</div>
-      </div>
-      <div class="stats-bar">
-        <div class="price-main" id="detailPrice"></div>
-        <div class="pills" id="detailPills"></div>
-      </div>
-      <div class="meta" id="detailLocation"></div>
-      <div class="desc" id="detailDesc"></div>
-      <div class="contact-box">
-        <span id="detailSeller"></span>
-        <span id="detailPhoneText"></span>
-      </div>
-      <div class="detail-actions">
-        <a id="detailCallLink" href="#" class="btn-contact">Bog‘lanish</a>
-        <button type="button" class="btn-copy" id="copyPhoneBtn">Nusxalash</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="bottom-bar">
-    <div class="bottom-inner">
-      <button type="button" class="nav-btn active" id="btnAll">Barchasi</button>
-      <button type="button" class="nav-btn" id="btnSearch">Qidiruv</button>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const CARS_KEY = "koreaish_cars_allkorea_v1";
-    const USED_KEY = "koreaish_used_allkorea_v1";
-
-    const DEFAULT_CARS = [
+    // Pullik VIP mijoz chiqqanda shu ro'yxatni yangilaysiz
+    const VIP_SLOTS = [
       {
-        id: "car-1",
-        title: "Hyundai Grandeur HG240",
-        price: "6,800,000 KRW",
-        year: "2014 yil",
-        mileage: "142,000 km",
-        category: "Sedan",
-        location: "Gyeongsan / Daegu",
-        description: "Benzin · Avtomat. Dvigatel va yurish qismi ko‘rilgan, eksport va ichki bozorga mos.",
-        contact_name: "Korea_avtoo",
+        badge: "VIP #1",
+        area: "Gyeongsan / Daegu",
+        price: "Maxsus taklif",
+        title: "Avtomobil savdosi, tekshiruv va eksport xizmati",
+        desc: "Koreyadagi avtomobillar bo‘yicha maslahat, tanlash va to‘g‘ridan-to‘g‘ri bog‘lanish.",
         phone: "+821041013301",
-        photos: [
-          "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75",
-          "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=75"
-        ],
-        isUserAdded: false
-      }
-    ];
-
-    const DEFAULT_USED = [
-      {
-        id: "used-1",
-        title: "Avto fara va kuzov detallari to‘plami",
-        price: "220,000 KRW",
-        condition: "Yaxshi ishlaydi",
-        category: "Avto qism",
-        city: "Gyeongsan",
-        lat: 35.8251,
-        lng: 128.7415,
-        phone: "+821041013301",
-        description: "Gyeongsan va Daegu atrofidagi xaridorlar uchun joyida ko‘rib olib ketish mumkin.",
-        photos: ["https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=75"],
-        isUserAdded: false
+        targetUrl: "./app.html?section=cars",
+        photo: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75"
       },
       {
-        id: "used-2",
-        title: "Simsiz elektr asboblar to‘plami",
-        price: "185,000 KRW",
-        condition: "Deyarli yangi",
-        category: "Asbob-uskuna",
-        city: "Seoul",
-        lat: 37.5665,
-        lng: 126.9780,
-        phone: "+821041013302",
-        description: "Seoul hududida tekshirib olish mumkin, akkumulyatorlari tetik.",
-        photos: ["https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=75"],
-        isUserAdded: false
+        badge: "VIP #2",
+        area: "Butun Koreya",
+        price: "Tezkor aloqa",
+        title: "Ehtiyot qismlar, uskunalar va hamkorlik o‘rni",
+        desc: "Reja asosida birinchi sahifada ko‘rinib turadigan pullik reklama o‘rni.",
+        phone: "+821041013301",
+        targetUrl: "./app.html?section=used",
+        photo: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=75"
       }
     ];
 
-    const JOB_CATEGORIES = ["Barchasi", "Zavod", "Qurilish", "Ombor", "Kemasozlik", "Avto", "Qishloq xo‘jaligi", "Xizmat"];
-    const CAR_CATEGORIES = ["Barchasi", "Sedan", "Krossover", "Yuk mashinasi", "Mikroavtobus", "Ixcham"];
-    const USED_CATEGORIES = ["Barchasi", "Avto qism", "Elektronika", "Asbob-uskuna", "Uy-ro‘zg‘or", "Boshqa"];
-
-    let jobsData = [];
-    let userCarsData = [];
-    let userUsedData = [];
-    let pendingCarPhotos = [];
-    let pendingUsedPhotos = [];
-    let activeSection = "jobs";
-    let activeCategory = "Barchasi";
-    let searchQuery = "";
-    let userCenter = { lat: 35.8251, lng: 128.7415 };
-    let maxRadiusKm = "all";
-    let leafletMap = null;
-    let markersLayer = null;
-    let currentDetailItem = null;
-    let currentPhotoIdx = 0;
-
-    function hideSplash() {
-      setTimeout(() => {
-        document.getElementById("splashScreen")?.classList.add("hide");
-      }, 2500);
-    }
-
-    function loadData() {
-      try { userCarsData = JSON.parse(localStorage.getItem(CARS_KEY) || "[]"); } catch { userCarsData = []; }
-      try { userUsedData = JSON.parse(localStorage.getItem(USED_KEY) || "[]"); } catch { userUsedData = []; }
-    }
-
-    function saveCars() { try { localStorage.setItem(CARS_KEY, JSON.stringify(userCarsData)); } catch {} }
-    function saveUsed() { try { localStorage.setItem(USED_KEY, JSON.stringify(userUsedData)); } catch {} }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = ((lat2 - lat1) * Math.PI) / 180;
-      const dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function initKoreaMap() {
-      if (leafletMap) {
-        setTimeout(() => leafletMap.invalidateSize(), 120);
-        return;
-      }
-      // Butun Koreya markazi
-      leafletMap = L.map("koreaMap").setView([36.3504, 127.85], 7);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(leafletMap);
-      markersLayer = L.layerGroup().addTo(leafletMap);
-    }
-
-    function updateMarkers(items) {
-      if (!leafletMap || !markersLayer) return;
-      markersLayer.clearLayers();
-
-      L.circleMarker([userCenter.lat, userCenter.lng], {
-        radius: 7,
-        color: "#ffffff",
-        fillColor: "#1f6feb",
-        fillOpacity: 1
-      })
-        .bindPopup("Sizning nuqtangiz")
-        .addTo(markersLayer);
-
-      items.forEach((item) => {
-        if (typeof item.lat !== "number" || typeof item.lng !== "number") return;
-        const dist = haversineKm(userCenter.lat, userCenter.lng, item.lat, item.lng).toFixed(1);
-        L.marker([item.lat, item.lng])
-          .bindPopup(
-            `<strong>${item.title}</strong><br/>${item.price} · ${item.city} (~${dist} km)<br/><a href="tel:${item.phone}">📞 ${item.phone}</a>`
-          )
-          .addTo(markersLayer);
-      });
-    }
-
-    function formatYear(v) { return !v ? "" : (/yil/i.test(v) ? v : `${v} yil`); }
-    function formatMileage(v) { return !v ? "" : (/km/i.test(v) ? v : `${v} km`); }
-
-    function renderFilters() {
-      const cats =
-        activeSection === "jobs"
-          ? JOB_CATEGORIES
-          : activeSection === "cars"
-          ? CAR_CATEGORIES
-          : USED_CATEGORIES;
-
-      document.getElementById("filters").innerHTML = cats
-        .map(
-          (c) =>
-            `<button type="button" class="filter-btn ${c === activeCategory ? "active" : ""}" data-category="${c}">${c}</button>`
-        )
-        .join("");
-    }
-
-    function renderItems() {
-      const listEl = document.getElementById("itemsList");
-      const countEl = document.getElementById("itemCount");
-      const q = searchQuery.trim().toLowerCase();
-
-      if (activeSection === "jobs") {
-        const filtered = jobsData.filter((job) => {
-          const catOk = activeCategory === "Barchasi" || job.category === activeCategory;
-          if (!catOk) return false;
-          if (!q) return true;
-          return [job.title, job.location, job.category, job.pay_type, job.salary_range, job.visa_info, job.description]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase()
-            .includes(q);
-        });
-        countEl.textContent = `${filtered.length} ta ish`;
-        listEl.innerHTML = filtered.length
-          ? filtered
-              .map(
-                (job) => `
-              <article class="card">
-                <div class="card-top">
-                  <div class="card-title">${job.title || ""}</div>
-                  <div class="badge">${job.pay_type || "Kelishiladi"}</div>
-                </div>
-                <div class="meta">💰 <strong>${job.salary_range || job.pay_type || "Kelishiladi"}</strong><br/>📍 ${job.location || ""} · 🏷️ ${job.category || ""}<br/>🛂 ${job.visa_info || ""}</div>
-                <div class="desc">${job.description || ""}</div>
-                <div class="contact-box"><span>👤 ${job.contact_name || "Mas'ul"}</span><span>📞 ${job.phone || ""}</span></div>
-                <a href="tel:${job.phone || ""}" class="btn-contact">Bog‘lanish</a>
-              </article>`
-              )
-              .join("")
-          : `<div class="empty">Mos ish e'loni topilmadi.</div>`;
-        return;
-      }
-
-      if (activeSection === "cars") {
-        const allCars = [...userCarsData, ...DEFAULT_CARS];
-        const filtered = allCars.filter((car) => {
-          const catOk = activeCategory === "Barchasi" || car.category === activeCategory;
-          if (!catOk) return false;
-          if (!q) return true;
-          return [car.title, car.price, car.year, car.mileage, car.location, car.category, car.description]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase()
-            .includes(q);
-        });
-        countEl.textContent = `${filtered.length} ta mashina`;
-        listEl.innerHTML = filtered.length
-          ? filtered
-              .map((car) => {
-                const photos = Array.isArray(car.photos) && car.photos.length ? car.photos : [];
-                const cover = photos[0] || "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75";
-                return `
-                  <article class="media-card" data-open-type="car" data-id="${car.id}">
-                    <div class="cover-wrap">
-                      <img class="cover-img" src="${cover}" alt="${car.title}" loading="lazy" />
-                      <div class="photo-count">📷 ${Math.max(photos.length, 1)} rasm</div>
-                    </div>
-                    <div class="card-body">
-                      <div class="stats-bar">
-                        <div class="price-main">${car.price}</div>
-                        <div class="pills">
-                          <span class="pill">📅 ${formatYear(car.year)}</span>
-                          <span class="pill">🛣️ ${formatMileage(car.mileage)}</span>
-                        </div>
-                      </div>
-                      <div class="card-top">
-                        <div class="card-title">${car.title}</div>
-                        <div class="badge">${car.category || "Avto"}</div>
-                      </div>
-                      <div class="meta">📍 ${car.location} · 👤 ${car.contact_name || "Sotuvchi"}</div>
-                      <div class="actions-row">
-                        <a href="tel:${car.phone || ""}" class="btn-contact" data-stop="1">Bog‘lanish</a>
-                        ${car.isUserAdded ? `<button type="button" class="btn-delete" data-del-car="${car.id}" data-stop="1">O‘chirish</button>` : ""}
-                      </div>
-                    </div>
-                  </article>`;
-              })
-              .join("")
-          : `<div class="empty">Mos mashina topilmadi.</div>`;
-        return;
-      }
-
-      // Ishlatilgan buyumlar + Butun Koreya xaritasi
-      const allUsed = [...userUsedData, ...DEFAULT_USED]
-        .map((u) => ({
-          ...u,
-          distKm: haversineKm(userCenter.lat, userCenter.lng, u.lat || 35.8251, u.lng || 128.7415)
-        }))
-        .filter((u) => {
-          const catOk = activeCategory === "Barchasi" || u.category === activeCategory;
-          const radOk = maxRadiusKm === "all" || u.distKm <= Number(maxRadiusKm);
-          const qOk = !q || [u.title, u.price, u.city, u.condition, u.category, u.description].join(" ").toLowerCase().includes(q);
-          return catOk && radOk && qOk;
-        })
-        .sort((a, b) => a.distKm - b.distKm);
-
-      initKoreaMap();
-      updateMarkers(allUsed);
-      countEl.textContent = `${allUsed.length} ta buyum`;
-
-      listEl.innerHTML = allUsed.length
-        ? allUsed
-            .map((u) => {
-              const photos = Array.isArray(u.photos) && u.photos.length ? u.photos : [];
-              const cover = photos[0] || "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=75";
-              return `
-                <article class="media-card" data-open-type="used" data-id="${u.id}">
-                  <div class="cover-wrap">
-                    <img class="cover-img" src="${cover}" alt="${u.title}" loading="lazy" />
-                    <div class="photo-count">📷 ${Math.max(photos.length, 1)} rasm</div>
-                  </div>
-                  <div class="card-body">
-                    <div class="stats-bar">
-                      <div class="price-main">${u.price}</div>
-                      <div class="pills">
-                        <span class="pill">📍 ${u.city} (~${u.distKm.toFixed(1)} km)</span>
-                        <span class="pill">${u.condition || "Ishlatilgan"}</span>
-                      </div>
-                    </div>
-                    <div class="card-top">
-                      <div class="card-title">${u.title}</div>
-                      <div class="badge">${u.category || "Buyum"}</div>
-                    </div>
-                    <div class="desc">${u.description}</div>
-                    <div class="actions-row">
-                      <a href="tel:${u.phone || ""}" class="btn-contact" data-stop="1">Bog‘lanish</a>
-                      ${u.isUserAdded ? `<button type="button" class="btn-delete" data-del-used="${u.id}" data-stop="1">O‘chirish</button>` : ""}
-                    </div>
-                  </div>
-                </article>`;
-            })
-            .join("")
-        : `<div class="empty">Tanlangan hudud/masofada buyum topilmadi.</div>`;
-    }
-
-    function setSection(sec) {
-      activeSection = sec;
-      activeCategory = "Barchasi";
-      document.querySelectorAll(".sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.section === sec));
-      document.getElementById("mapPanel").classList.toggle("show", sec === "used");
-      document.getElementById("fabAddItem").classList.toggle("show", sec === "cars" || sec === "used");
-      renderFilters();
-      renderItems();
-    }
-
-    document.getElementById("sectionTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".sec-btn");
-      if (btn) setSection(btn.dataset.section);
-    });
-
-    document.getElementById("cityJumpSelect").addEventListener("change", (e) => {
-      const [lat, lng, zoom] = e.target.value.split(",").map(Number);
-      userCenter = { lat, lng };
-      document.getElementById("gpsStatus").textContent = `Tanlangan nuqta: ${e.target.options[e.target.selectedIndex].text}`;
-      if (leafletMap) leafletMap.setView([lat, lng], zoom || 8);
-      renderItems();
-    });
-
-    document.getElementById("btnLocateMe").addEventListener("click", () => {
-      const st = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) {
-        st.textContent = "GPS qo‘llab-quvvatlanmaydi";
-        return;
-      }
-      st.textContent = "Joylashuv aniqlanmoqda...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userCenter = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          st.textContent = `Sizning joylashuvingiz: ${userCenter.lat.toFixed(3)}, ${userCenter.lng.toFixed(3)}`;
-          if (leafletMap) leafletMap.setView([userCenter.lat, userCenter.lng], 9);
-          renderItems();
-        },
-        () => {
-          st.textContent = "GPS ruxsati berilmadi — shahar ro‘yxatidan tanlang";
-        }
-      );
-    });
-
-    document.getElementById("radiusRow").addEventListener("click", (e) => {
-      const btn = e.target.closest(".rad-btn");
-      if (!btn) return;
-      maxRadiusKm = btn.dataset.radius;
-      document.querySelectorAll(".rad-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderItems();
-    });
-
-    document.getElementById("fabAddItem").addEventListener("click", () => {
-      if (activeSection === "cars") document.getElementById("addCarModal").classList.add("open");
-      if (activeSection === "used") document.getElementById("addUsedModal").classList.add("open");
-    });
-
-    document.getElementById("closeAddCarModal").addEventListener("click", () => document.getElementById("addCarModal").classList.remove("open"));
-    document.getElementById("closeAddUsedModal").addEventListener("click", () => document.getElementById("addUsedModal").classList.remove("open"));
-    document.getElementById("closeDetailModal").addEventListener("click", () => document.getElementById("detailModal").classList.remove("open"));
-
-    function compressImage(file, maxW = 900, q = 0.72) {
-      return new Promise((resolve) => {
-        const r = new FileReader();
-        r.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", q));
-          };
-          img.src = ev.target.result;
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    async function handleMultiPhoto(inputEl, previewEl, targetArrRef) {
-      const files = Array.from(inputEl.files || []).slice(0, 6);
-      previewEl.innerHTML = "";
-      targetArrRef.length = 0;
-      for (const f of files) {
-        const c = await compressImage(f);
-        targetArrRef.push(c);
-        const im = document.createElement("img");
-        im.src = c;
-        im.className = "preview-thumb";
-        previewEl.appendChild(im);
-      }
-    }
-
-    document.getElementById("carPhotos").addEventListener("change", (e) =>
-      handleMultiPhoto(e.target, document.getElementById("carPhotoPreview"), pendingCarPhotos)
-    );
-    document.getElementById("usedPhotos").addEventListener("change", (e) =>
-      handleMultiPhoto(e.target, document.getElementById("usedPhotoPreview"), pendingUsedPhotos)
-    );
-
-    document.getElementById("carForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      userCarsData.unshift({
-        id: "car-" + Date.now(),
-        title: document.getElementById("carTitle").value.trim(),
-        price: document.getElementById("carPrice").value.trim(),
-        year: document.getElementById("carYear").value.trim(),
-        mileage: document.getElementById("carMileage").value.trim(),
-        category: document.getElementById("carCategory").value,
-        location: document.getElementById("carLocation").value.trim(),
-        contact_name: document.getElementById("carContactName").value.trim() || "Sotuvchi",
-        phone: document.getElementById("carPhone").value.trim(),
-        description: document.getElementById("carDesc").value.trim(),
-        photos: pendingCarPhotos.length ? [...pendingCarPhotos] : ["https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75"],
-        isUserAdded: true
-      });
-      saveCars();
-      e.target.reset();
-      pendingCarPhotos = [];
-      document.getElementById("carPhotoPreview").innerHTML = "";
-      document.getElementById("addCarModal").classList.remove("open");
-      renderItems();
-    });
-
-    document.getElementById("usedForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const citySel = document.getElementById("usedCity");
-      const opt = citySel.options[citySel.selectedIndex];
-      userUsedData.unshift({
-        id: "used-" + Date.now(),
-        title: document.getElementById("usedTitle").value.trim(),
-        price: document.getElementById("usedPrice").value.trim(),
-        condition: document.getElementById("usedCondition").value,
-        category: document.getElementById("usedCategory").value,
-        city: citySel.value,
-        lat: Number(opt.dataset.lat),
-        lng: Number(opt.dataset.lng),
-        phone: document.getElementById("usedPhone").value.trim(),
-        description: document.getElementById("usedDesc").value.trim(),
-        photos: pendingUsedPhotos.length ? [...pendingUsedPhotos] : ["https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=75"],
-        isUserAdded: true
-      });
-      saveUsed();
-      e.target.reset();
-      pendingUsedPhotos = [];
-      document.getElementById("usedPhotoPreview").innerHTML = "";
-      document.getElementById("addUsedModal").classList.remove("open");
-      renderItems();
-    });
-
-    function updateSlider() {
-      if (!currentDetailItem) return;
-      const photos = currentDetailItem.photos?.length
-        ? currentDetailItem.photos
-        : ["https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=75"];
-      if (currentPhotoIdx < 0) currentPhotoIdx = photos.length - 1;
-      if (currentPhotoIdx >= photos.length) currentPhotoIdx = 0;
-      document.getElementById("sliderImg").src = photos[currentPhotoIdx];
-      document.getElementById("sliderCounter").textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
-    }
-
-    function openDetail(type, item) {
-      currentDetailItem = item;
-      currentPhotoIdx = 0;
-      document.getElementById("detailTitle").textContent = item.title;
-      document.getElementById("detailPrice").textContent = item.price;
-
-      if (type === "car") {
-        document.getElementById("detailPills").innerHTML = `
-          <span class="pill">📅 ${formatYear(item.year)}</span>
-          <span class="pill">🛣️ ${formatMileage(item.mileage)}</span>
-          <span class="pill">🏷️ ${item.category}</span>
+    function renderVip() {
+      const grid = document.getElementById("vipGrid");
+      grid.innerHTML = VIP_SLOTS.map((item) => {
+        const cleanPhone = String(item.phone || "").replace(/[^\d+]/g, "");
+        return `
+          <article class="vip-card">
+            <div class="vip-img-wrap">
+              <img class="vip-img" src="${item.photo}" alt="${item.title}" loading="lazy" />
+              <div class="vip-tag">${item.badge}</div>
+              <div class="vip-area">📍 ${item.area}</div>
+            </div>
+            <div class="vip-body">
+              <div class="vip-price">${item.price}</div>
+              <div class="vip-title">${item.title}</div>
+              <div class="vip-desc">${item.desc}</div>
+              <div class="vip-actions">
+                <a href="tel:${cleanPhone}" class="btn-call">Qo‘ng‘iroq</a>
+                <a href="${item.targetUrl}" class="btn-open-app">Bo‘limga o‘tish</a>
+              </div>
+            </div>
+          </article>
         `;
-        document.getElementById("detailLocation").textContent = `📍 ${item.location}`;
-        document.getElementById("detailSeller").textContent = `👤 ${item.contact_name || "Sotuvchi"}`;
-      } else {
-        document.getElementById("detailPills").innerHTML = `
-          <span class="pill">📍 ${item.city}</span>
-          <span class="pill">${item.condition || "Ishlatilgan"}</span>
-          <span class="pill">🏷️ ${item.category}</span>
-        `;
-        document.getElementById("detailLocation").textContent = `📍 Hudud: ${item.city} (Butun Koreya xaritasi)`;
-        document.getElementById("detailSeller").textContent = `👤 Sotuvchi (${item.city})`;
-      }
-
-      document.getElementById("detailDesc").textContent = item.description;
-      document.getElementById("detailPhoneText").textContent = `📞 ${item.phone}`;
-      document.getElementById("detailCallLink").href = `tel:${item.phone}`;
-      updateSlider();
-      document.getElementById("detailModal").classList.add("open");
+      }).join("");
     }
 
-    document.getElementById("prevPhotoBtn").addEventListener("click", () => { currentPhotoIdx--; updateSlider(); });
-    document.getElementById("nextPhotoBtn").addEventListener("click", () => { currentPhotoIdx++; updateSlider(); });
-
-    document.getElementById("copyPhoneBtn").addEventListener("click", async () => {
-      if (!currentDetailItem?.phone) return;
-      try {
-        await navigator.clipboard.writeText(currentDetailItem.phone);
-        document.getElementById("copyPhoneBtn").textContent = "Nusxalandi!";
-        setTimeout(() => { document.getElementById("copyPhoneBtn").textContent = "Nusxalash"; }, 1500);
-      } catch {}
-    });
-
-    document.getElementById("itemsList").addEventListener("click", (e) => {
-      const delCar = e.target.closest("[data-del-car]");
-      if (delCar) {
-        e.stopPropagation();
-        userCarsData = userCarsData.filter((c) => c.id !== delCar.dataset.delCar);
-        saveCars();
-        renderItems();
-        return;
-      }
-      const delUsed = e.target.closest("[data-del-used]");
-      if (delUsed) {
-        e.stopPropagation();
-        userUsedData = userUsedData.filter((u) => u.id !== delUsed.dataset.delUsed);
-        saveUsed();
-        renderItems();
-        return;
-      }
-      if (e.target.closest('[data-stop="1"]')) return;
-
-      const card = e.target.closest(".media-card");
-      if (card) {
-        const type = card.dataset.openType;
-        const id = card.dataset.id;
-        const item =
-          type === "car"
-            ? [...userCarsData, ...DEFAULT_CARS].find((c) => c.id === id)
-            : [...userUsedData, ...DEFAULT_USED].find((u) => u.id === id);
-        if (item) openDetail(type, item);
-      }
-    });
-
-    document.getElementById("btnAll").addEventListener("click", () => {
-      document.getElementById("searchPanel").classList.remove("open");
-      document.getElementById("btnAll").classList.add("active");
-      document.getElementById("btnSearch").classList.remove("active");
-      activeCategory = "Barchasi";
-      searchQuery = "";
-      document.getElementById("searchInput").value = "";
-      renderFilters();
-      renderItems();
-    });
-
-    document.getElementById("btnSearch").addEventListener("click", () => {
-      document.getElementById("searchPanel").classList.add("open");
-      document.getElementById("btnSearch").classList.add("active");
-      document.getElementById("btnAll").classList.remove("active");
-      document.getElementById("searchInput").focus();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderItems();
-    });
-
-    document.getElementById("filters").addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-      activeCategory = btn.dataset.category;
-      renderFilters();
-      renderItems();
-    });
-
-    async function init() {
-      loadData();
-      try {
-        const res = await fetch(`./jobs.json?v=${Date.now()}`, { cache: "no-store" });
-        const d = await res.json();
-        jobsData = Array.isArray(d) ? d : [];
-      } catch {
-        jobsData = [];
-      }
-      renderFilters();
-      renderItems();
-      hideSplash();
-    }
-
-    init();
+    renderVip();
   </script>
 </body>
 </html>
