@@ -1,14 +1,987 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koreaish — E'lonlar, Xarita va Kutubxona</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #0d1117;
+      color: #f0f6fc;
+      padding: 16px 16px 96px;
+    }
+
+    /* Splash 2.5s */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      background: #0d1117;
+      z-index: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, #161b22 0%, #1d2636 100%);
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 26px 20px;
+      text-align: center;
+    }
+
+    .splash-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .splash-sub {
+      font-size: 14px;
+      color: #b1bac4;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .home-link {
+      text-decoration: none;
+      background: #161b22;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .count {
+      font-size: 13px;
+      color: #8b949e;
+      background: #161b22;
+      border: 1px solid #30363d;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .section-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .section-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .sec-btn {
+      background: #161b22;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sec-btn.active {
+      background: #1f6feb;
+      color: #ffffff;
+      border-color: #1f6feb;
+    }
+
+    /* Map Panel */
+    .map-panel {
+      display: none;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .map-panel.show {
+      display: block;
+    }
+
+    .map-controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .btn-gps {
+      background: #12261e;
+      color: #3fb950;
+      border: 1px solid #238636;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .city-jump {
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .radius-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .rad-btn {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rad-btn.active {
+      background: #1f6feb;
+      color: #fff;
+      border-color: #1f6feb;
+    }
+
+    #koreaMap {
+      width: 100%;
+      height: 300px;
+      border-radius: 14px;
+      border: 1px solid #30363d;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .gps-status {
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 8px;
+    }
+
+    /* Search Panel */
+    .search-panel {
+      display: none;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-panel.open {
+      display: block;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-btn.active {
+      background: #1f6feb;
+      color: #ffffff;
+      border-color: #1f6feb;
+    }
+
+    /* Cards */
+    .card, .media-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .media-card {
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .badge {
+      background: #12261e;
+      color: #3fb950;
+      border: 1px solid #238636;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: #c9d1d9;
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+
+    .desc {
+      font-size: 14px;
+      color: #b1bac4;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .contact-box {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #c9d1d9;
+    }
+
+    .btn-contact {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: #161b22;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      height: 205px;
+      background: #0d1117;
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-count {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(13, 17, 23, 0.85);
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .price-main {
+      font-size: 17px;
+      font-weight: 800;
+      color: #3fb950;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #161b22;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #f85149;
+      border: 1px solid #5a2224;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Floating + button */
+    .fab-add {
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: 78px;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: #1f6feb;
+      color: #ffffff;
+      border: 2px solid #388bfd;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      z-index: 120;
+    }
+
+    .fab-add.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 400;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #161b22;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border: 1px solid #30363d;
+      padding: 18px 16px 28px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-x {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 8px;
+    }
+
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    @media (max-width: 520px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .preview-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+
+    .preview-thumb {
+      width: 72px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      flex-shrink: 0;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      background: #1f6feb;
+      color: #ffffff;
+      border: 1px solid #1f6feb;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slider-box {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      background: #0d1117;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid #30363d;
+      touch-action: pan-y;
+    }
+
+    .slider-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(13, 17, 23, 0.8);
+      color: #ffffff;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slider-btn.prev { left: 10px; }
+    .slider-btn.next { right: 10px; }
+
+    .slider-counter {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      background: rgba(13, 17, 23, 0.85);
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .detail-actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: #8b949e;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #161b22;
+      border-top: 1px solid #30363d;
+      padding: 8px 12px;
+      z-index: 250;
+    }
+
+    .bottom-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #1f6feb;
+      color: #ffffff;
+      border-color: #1f6feb;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-card">
+      <div class="splash-title">Biz bilan e'lonlaringizni joylang</div>
+      <div class="splash-sub">Ishlar, mashinalar, buyumlar va kutubxona yuklanmoqda...</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <a href="./index.html" class="home-link">← Bosh sahifa</a>
+        <div class="title">Koreaish</div>
+      </div>
+      <div class="count" id="itemCount">0 ta e'lon</div>
+    </div>
+
+    <div class="section-tabs" id="sectionTabs">
+      <button type="button" class="sec-btn active" data-section="jobs">Ishlar</button>
+      <button type="button" class="sec-btn" data-section="cars">Mashinalar</button>
+      <button type="button" class="sec-btn" data-section="used">Buyumlar</button>
+      <button type="button" class="sec-btn" data-section="library">Kutubxona</button>
+    </div>
+
+    <div class="map-panel" id="mapPanel">
+      <div class="map-controls-top">
+        <button type="button" class="btn-gps" id="btnLocateMe">📍 Mening joylashuvim</button>
+        <select id="cityJumpSelect" class="city-jump" title="Hududga o'tish"></select>
+      </div>
+      <div class="radius-row" id="radiusRow">
+        <button type="button" class="rad-btn" data-radius="15">15 km</button>
+        <button type="button" class="rad-btn" data-radius="30">30 km</button>
+        <button type="button" class="rad-btn" data-radius="70">70 km</button>
+        <button type="button" class="rad-btn active" data-radius="all">Butun Koreya</button>
+      </div>
+      <div id="koreaMap"></div>
+      <div class="gps-status" id="gpsStatus">Markaz: Butun Koreya (Gyeongsan nuqtasidan masofa hisoblanadi)</div>
+    </div>
+
+    <div class="search-panel" id="searchPanel">
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="Kalit so‘z, shahar, narx, yil, km yoki kitob bo‘yicha yozing..."
+      />
+      <div class="filters" id="filters"></div>
+    </div>
+
+    <div id="itemsList"></div>
+  </div>
+
+  <button type="button" class="fab-add" id="fabAddItem" title="E'lon joylash">+</button>
+
+  <!-- Mashina qo'shish -->
+  <div class="modal-backdrop" id="addCarModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Mashina e'lonini joylash</div>
+        <button type="button" class="btn-x" data-close="addCarModal">Yopish</button>
+      </div>
+      <form id="carForm">
+        <div class="field">
+          <label for="carPhotos">Rasmlar (1–6 ta, birinchisi asosiy rasm)</label>
+          <input type="file" id="carPhotos" class="input" accept="image/*" multiple />
+          <div class="preview-strip" id="carPhotoPreview"></div>
+        </div>
+        <div class="field">
+          <label for="carTitle">Mashina nomi / modeli *</label>
+          <input type="text" id="carTitle" class="input" placeholder="Hyundai Grandeur HG240" required />
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="carPrice">Narxi *</label>
+            <input type="text" id="carPrice" class="input" placeholder="6,800,000 KRW" required />
+          </div>
+          <div class="field">
+            <label for="carYear">Yili *</label>
+            <input type="text" id="carYear" class="input" placeholder="2014 yil" required />
+          </div>
+          <div class="field">
+            <label for="carMileage">Yurgani (km) *</label>
+            <input type="text" id="carMileage" class="input" placeholder="142,000 km" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="carCategory">Kuzov turi</label>
+            <select id="carCategory" class="select">
+              <option value="Sedan">Sedan</option>
+              <option value="Krossover">Krossover</option>
+              <option value="Yuk mashinasi">Yuk mashinasi</option>
+              <option value="Mikroavtobus">Mikroavtobus</option>
+              <option value="Ixcham">Ixcham</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="carLocation">Shahar / Hudud *</label>
+            <input type="text" id="carLocation" class="input" placeholder="Gyeongsan / Daegu" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="carContactName">Sotuvchi ismi</label>
+            <input type="text" id="carContactName" class="input" placeholder="Korea_avtoo" />
+          </div>
+          <div class="field">
+            <label for="carPhone">Telefon raqami *</label>
+            <input type="text" id="carPhone" class="input" placeholder="+821012345678" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="carDesc">Ma'lumot *</label>
+          <textarea id="carDesc" class="textarea" placeholder="Holati, hujjat yoki eksport haqida..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">E'lonni joylash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Buyum qo'shish -->
+  <div class="modal-backdrop" id="addUsedModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Ishlatilgan buyum qo‘shish</div>
+        <button type="button" class="btn-x" data-close="addUsedModal">Yopish</button>
+      </div>
+      <form id="usedForm">
+        <div class="field">
+          <label for="usedPhotos">Rasmlar (1–6 ta, birinchisi asosiy rasm)</label>
+          <input type="file" id="usedPhotos" class="input" accept="image/*" multiple />
+          <div class="preview-strip" id="usedPhotoPreview"></div>
+        </div>
+        <div class="field">
+          <label for="usedTitle">Buyum nomi *</label>
+          <input type="text" id="usedTitle" class="input" placeholder="Elektr asbob / Avto qism / Velosiped" required />
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="usedPrice">Narxi *</label>
+            <input type="text" id="usedPrice" class="input" placeholder="120,000 KRW" required />
+          </div>
+          <div class="field">
+            <label for="usedCondition">Holati *</label>
+            <select id="usedCondition" class="select">
+              <option value="Yaxshi ishlaydi">Yaxshi ishlaydi</option>
+              <option value="Deyarli yangi">Deyarli yangi</option>
+              <option value="Ishlatilgan">Ishlatilgan</option>
+              <option value="Ta'mir talab">Ta'mir talab</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="usedCategory">Toifa</label>
+            <select id="usedCategory" class="select">
+              <option value="Avto qism">Avto qism</option>
+              <option value="Elektronika">Elektronika</option>
+              <option value="Asbob-uskuna">Asbob-uskuna</option>
+              <option value="Uy-ro‘zg‘or">Uy-ro‘zg‘or</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="usedCity">Shahar (Butun Koreya) *</label>
+            <select id="usedCity" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="usedPhone">Telefon raqami *</label>
+            <input type="text" id="usedPhone" class="input" placeholder="+821012345678" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="usedDesc">Tavsif *</label>
+          <textarea id="usedDesc" class="textarea" placeholder="Qayerda beriladi, kelishuv..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Xaritaga va ro‘yxatga joylash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Kutubxona kitob qo'shish -->
+  <div class="modal-backdrop" id="addBookModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">Kutubxonaga kitob qo‘shish</div>
+        <button type="button" class="btn-x" data-close="addBookModal">Yopish</button>
+      </div>
+      <form id="bookForm">
+        <div class="field">
+          <label for="bookPhotos">Kitob rasmlari (1–6 ta, birinchisi asosiy rasm)</label>
+          <input type="file" id="bookPhotos" class="input" accept="image/*" multiple />
+          <div class="preview-strip" id="bookPhotoPreview"></div>
+        </div>
+        <div class="field">
+          <label for="bookTitle">Kitob nomi *</label>
+          <input type="text" id="bookTitle" class="input" placeholder="Masalan: Koreys tili lug‘ati / Biznes kitobi" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="bookMode">Sharti *</label>
+            <select id="bookMode" class="select">
+              <option value="Sotiladi">Sotiladi</option>
+              <option value="Ijaraga beriladi">Ijaraga beriladi</option>
+              <option value="Bepul o‘qishga">Bepul o‘qishga</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bookPrice">Narxi / Ijara muddati</label>
+            <input type="text" id="bookPrice" class="input" placeholder="Masalan: 10,000 KRW yoki 4,000 KRW / hafta" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="bookCity">Shahar *</label>
+            <input type="text" id="bookCity" class="input" placeholder="Gyeongsan / Daegu" required />
+          </div>
+          <div class="field">
+            <label for="bookContactName">Ismingiz</label>
+            <input type="text" id="bookContactName" class="input" placeholder="Ismingiz" />
+          </div>
+          <div class="field">
+            <label for="bookPhone">Telefon raqami *</label>
+            <input type="text" id="bookPhone" class="input" placeholder="+821012345678" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="bookDesc">Tavsif va qaytarish/kelishuv sharti *</label>
+          <textarea id="bookDesc" class="textarea" placeholder="Necha haftaga beriladi, qayerda uchrashiladi..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Kutubxonaga joylash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ichki ko'rish oynasi -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="detailTitle">E'lon</div>
+        <button type="button" class="btn-x" data-close="detailModal">Yopish</button>
+      </div>
+      <div class="slider-box" id="sliderBox">
+        <img id="sliderImg" class="slider-img" src="" alt="" />
+        <button type="button" class="slider-btn prev" id="prevPhotoBtn">‹</button>
+        <button type="button" class="slider-btn next" id="nextPhotoBtn">›</button>
+        <div class="slider-counter" id="sliderCounter">1 / 1</div>
+      </div>
+      <div class="stats-bar">
+        <div class="price-main" id="detailPrice"></div>
+        <div class="pills" id="detailPills"></div>
+      </div>
+      <div class="meta" id="detailLocation"></div>
+      <div class="desc" id="detailDesc"></div>
+      <div class="contact-box">
+        <span id="detailSeller"></span>
+        <span id="detailPhoneText"></span>
+      </div>
+      <div class="detail-actions">
+        <a id="detailCallLink" href="#" class="btn-contact">Bog‘lanish</a>
+        <button type="button" class="btn-copy" id="copyPhoneBtn">Nusxalash</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="nav-btn active" id="btnAll">Barchasi</button>
+      <button type="button" class="nav-btn" id="btnSearch">Qidiruv</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
-    import {
-      KOREA_CITIES,
-      haversineKm,
-      sanitizePhone
-    } from "./lib.js";
+    import { KOREA_CITIES, haversineKm, sanitizePhone } from "./lib.js";
     import { CarsModule, CAR_CATEGORIES } from "./cars.js";
     import { UsedModule, USED_CATEGORIES } from "./used.js";
     import { LibraryModule, LIBRARY_MODES } from "./library.js";
 
-    const JOB_CATEGORIES = ["Barchasi", "Zavod", "Qurilish", "Ombor", "Kemasozlik", "Avto", "Qishloq xo‘jaligi", "Xizmat"];
+    const JOB_CATEGORIES = [
+      "Barchasi",
+      "Zavod",
+      "Qurilish",
+      "Ombor",
+      "Kemasozlik",
+      "Avto",
+      "Qishloq xo‘jaligi",
+      "Xizmat"
+    ];
 
     let jobsData = [];
     let activeSection = "jobs";
@@ -20,6 +993,7 @@
     let markersLayer = null;
     let currentDetail = null;
     let currentPhotoIdx = 0;
+    let touchStartX = 0;
 
     function openDetailModal(payload) {
       currentDetail = payload;
@@ -38,7 +1012,9 @@
       document.getElementById("detailModal").classList.add("open");
     }
 
-    const updateCount = (txt) => { document.getElementById("itemCount").textContent = txt; };
+    const updateCount = (txt) => {
+      document.getElementById("itemCount").textContent = txt;
+    };
 
     const carsModule = new CarsModule({ onOpenDetail: openDetailModal, onCountChange: updateCount });
     const usedModule = new UsedModule({
@@ -62,7 +1038,9 @@
     }
 
     function hideSplash() {
-      setTimeout(() => { document.getElementById("splashScreen")?.classList.add("hide"); }, 2500);
+      setTimeout(() => {
+        document.getElementById("splashScreen")?.classList.add("hide");
+      }, 2500);
     }
 
     function initKoreaMap() {
@@ -71,33 +1049,50 @@
         return;
       }
       leafletMap = L.map("koreaMap").setView([36.3504, 127.85], 7);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(leafletMap);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(leafletMap);
       markersLayer = L.layerGroup().addTo(leafletMap);
     }
 
     function updateMarkers(items) {
       if (!leafletMap || !markersLayer) return;
       markersLayer.clearLayers();
-      L.circleMarker([userCenter.lat, userCenter.lng], { radius: 7, color: "#ffffff", fillColor: "#1f6feb", fillOpacity: 1 })
-        .bindPopup("Sizning nuqtangiz").addTo(markersLayer);
+      L.circleMarker([userCenter.lat, userCenter.lng], {
+        radius: 7,
+        color: "#ffffff",
+        fillColor: "#1f6feb",
+        fillOpacity: 1
+      })
+        .bindPopup("Sizning nuqtangiz")
+        .addTo(markersLayer);
 
-      items.forEach((item) => {
+      (items || []).forEach((item) => {
         if (typeof item.lat !== "number" || typeof item.lng !== "number") return;
         const dist = haversineKm(userCenter.lat, userCenter.lng, item.lat, item.lng).toFixed(1);
         L.marker([item.lat, item.lng])
-          .bindPopup(`<strong>${item.title}</strong><br/>${item.price} · ${item.city} (~${dist} km)<br/><a href="tel:${sanitizePhone(item.phone)}">📞 ${item.phone}</a>`)
+          .bindPopup(
+            `<strong>${item.title}</strong><br/>${item.price} · ${item.city} (~${dist} km)<br/><a href="tel:${sanitizePhone(item.phone)}">📞 ${item.phone}</a>`
+          )
           .addTo(markersLayer);
       });
     }
 
     function renderFilters() {
-      const list = activeSection === "jobs" ? JOB_CATEGORIES
-        : activeSection === "cars" ? CAR_CATEGORIES
-        : activeSection === "used" ? USED_CATEGORIES
-        : LIBRARY_MODES;
+      const list =
+        activeSection === "jobs"
+          ? JOB_CATEGORIES
+          : activeSection === "cars"
+          ? CAR_CATEGORIES
+          : activeSection === "used"
+          ? USED_CATEGORIES
+          : LIBRARY_MODES;
 
       document.getElementById("filters").innerHTML = list
-        .map((c) => `<button type="button" class="filter-btn ${c === activeFilter ? "active" : ""}" data-filter="${c}">${c}</button>`)
+        .map(
+          (c) =>
+            `<button type="button" class="filter-btn ${c === activeFilter ? "active" : ""}" data-filter="${c}">${c}</button>`
+        )
         .join("");
     }
 
@@ -111,21 +1106,38 @@
           const catOk = activeFilter === "Barchasi" || job.category === activeFilter;
           if (!catOk) return false;
           if (!q) return true;
-          return [job.title, job.location, job.category, job.pay_type, job.salary_range, job.visa_info, job.description]
-            .filter(Boolean).join(" ").toLowerCase().includes(q);
+          return [
+            job.title,
+            job.location,
+            job.category,
+            job.pay_type,
+            job.salary_range,
+            job.visa_info,
+            job.description
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
         });
         countEl.textContent = `${filtered.length} ta ish`;
-        listEl.innerHTML = filtered.length ? filtered.map((job) => `
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">${job.title || ""}</div>
-              <div class="badge">${job.pay_type || "Kelishiladi"}</div>
-            </div>
-            <div class="meta">💰 <strong>${job.salary_range || job.pay_type || "Kelishiladi"}</strong><br/>📍 ${job.location || ""} · 🏷️ ${job.category || ""}<br/>🛂 ${job.visa_info || ""}</div>
-            <div class="desc">${job.description || ""}</div>
-            <div class="contact-box"><span>👤 ${job.contact_name || "Mas'ul"}</span><span>📞 ${job.phone || ""}</span></div>
-            <a href="tel:${sanitizePhone(job.phone)}" class="btn-contact">Bog‘lanish</a>
-          </article>`).join("") : `<div class="empty">Mos ish e'loni topilmadi.</div>`;
+        listEl.innerHTML = filtered.length
+          ? filtered
+              .map(
+                (job) => `
+              <article class="card">
+                <div class="card-top">
+                  <div class="card-title">${job.title || ""}</div>
+                  <div class="badge">${job.pay_type || "Kelishiladi"}</div>
+                </div>
+                <div class="meta">💰 <strong>${job.salary_range || job.pay_type || "Kelishiladi"}</strong><br/>📍 ${job.location || ""} · 🏷️ ${job.category || ""}<br/>🛂 ${job.visa_info || ""}</div>
+                <div class="desc">${job.description || ""}</div>
+                <div class="contact-box"><span>👤 ${job.contact_name || "Mas'ul"}</span><span>📞 ${job.phone || ""}</span></div>
+                <a href="tel:${sanitizePhone(job.phone)}" class="btn-contact">Bog‘lanish</a>
+              </article>`
+              )
+              .join("")
+          : `<div class="empty">Mos ish e'loni topilmadi.</div>`;
         return;
       }
 
@@ -171,7 +1183,10 @@
 
     document.getElementById("btnLocateMe").addEventListener("click", () => {
       const st = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) { st.textContent = "GPS qo‘llab-quvvatlanmaydi"; return; }
+      if (!navigator.geolocation) {
+        st.textContent = "GPS qo‘llab-quvvatlanmaydi";
+        return;
+      }
       st.textContent = "Joylashuv aniqlanmoqda...";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -180,7 +1195,9 @@
           if (leafletMap) leafletMap.setView([userCenter.lat, userCenter.lng], 9);
           renderItems();
         },
-        () => { st.textContent = "GPS ruxsati berilmadi — shahar ro‘yxatidan tanlang"; }
+        () => {
+          st.textContent = "GPS ruxsati berilmadi — shahar ro‘yxatidan tanlang";
+        }
       );
     });
 
@@ -200,7 +1217,9 @@
     });
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => { document.getElementById(btn.dataset.close)?.classList.remove("open"); });
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close)?.classList.remove("open");
+      });
     });
 
     function renderThumbs(previewEl, photos) {
@@ -281,22 +1300,53 @@
 
     function updateSlider() {
       if (!currentDetail) return;
-      const photos = currentDetail.photos?.length ? currentDetail.photos : ["https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=75"];
+      const photos = currentDetail.photos?.length
+        ? currentDetail.photos
+        : ["https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=75"];
       if (currentPhotoIdx < 0) currentPhotoIdx = photos.length - 1;
       if (currentPhotoIdx >= photos.length) currentPhotoIdx = 0;
       document.getElementById("sliderImg").src = photos[currentPhotoIdx];
       document.getElementById("sliderCounter").textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
     }
 
-    document.getElementById("prevPhotoBtn").addEventListener("click", () => { currentPhotoIdx--; updateSlider(); });
-    document.getElementById("nextPhotoBtn").addEventListener("click", () => { currentPhotoIdx++; updateSlider(); });
+    document.getElementById("prevPhotoBtn").addEventListener("click", () => {
+      currentPhotoIdx--;
+      updateSlider();
+    });
+    document.getElementById("nextPhotoBtn").addEventListener("click", () => {
+      currentPhotoIdx++;
+      updateSlider();
+    });
+
+    const sliderBox = document.getElementById("sliderBox");
+    sliderBox.addEventListener(
+      "touchstart",
+      (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+    sliderBox.addEventListener(
+      "touchend",
+      (e) => {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diff) > 40) {
+          if (diff < 0) currentPhotoIdx++;
+          else currentPhotoIdx--;
+          updateSlider();
+        }
+      },
+      { passive: true }
+    );
 
     document.getElementById("copyPhoneBtn").addEventListener("click", async () => {
       if (!currentDetail?.phone) return;
       try {
         await navigator.clipboard.writeText(currentDetail.phone);
         document.getElementById("copyPhoneBtn").textContent = "Nusxalandi!";
-        setTimeout(() => { document.getElementById("copyPhoneBtn").textContent = "Nusxalash"; }, 1500);
+        setTimeout(() => {
+          document.getElementById("copyPhoneBtn").textContent = "Nusxalash";
+        }, 1500);
       } catch {}
     });
 
@@ -340,10 +1390,20 @@
       } catch {
         jobsData = [];
       }
-      renderFilters();
-      renderItems();
+
+      const params = new URLSearchParams(window.location.search);
+      const initialSection = params.get("section");
+      if (["jobs", "cars", "used", "library"].includes(initialSection)) {
+        setSection(initialSection);
+      } else {
+        renderFilters();
+        renderItems();
+      }
+
       hideSplash();
     }
 
     init();
   </script>
+</body>
+</html>
