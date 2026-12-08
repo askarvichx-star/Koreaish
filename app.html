@@ -4,6 +4,7 @@
   import { getUsedItems, addUsedItem, removeUsedItem } from "./used.js";
   import { getLibraryItems, addLibraryItem, removeLibraryItem } from "./library.js";
 
+  // Global API eksporti
   window.KoreaishAPI = {
     fetchSectionItems,
     createSectionItem,
@@ -19,26 +20,36 @@
     removeLibraryItem
   };
 
+  // VIP Splash Card yaratish va ko'rsatish funksiyasi
+  function setupVipSplash() {
+    const splashEl = document.getElementById("splash") || document.querySelector(".splash") || document.querySelector("[id*='splash']");
+    if (!splashEl) return;
+
+    // Splash ichini 2.5 soniyalik VIP reklama kartasi bilan almashtiramiz
+    splashEl.innerHTML = `
+      <div style="background: linear-gradient(145deg, #161b22, #1f2937); border: 1px solid rgba(227, 179, 65, 0.5); border-radius: 20px; padding: 24px; max-width: 360px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-family: sans-serif; color: #f0f6fc;">
+        <div style="display: inline-block; background: #e3b341; color: #0d1117; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; letter-spacing: 0.5px;">⭐ VIP REKLAMA</div>
+        <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 8px; color: #ffffff;">Avtomobil Savdosi va Eksport Xizmati</h3>
+        <p style="font-size: 13px; color: #9ca3af; margin-bottom: 16px; line-height: 1.4;">Koreyadagi barcha turdagi mashinalar, auksionlar va tezkor savdo takliflari.</p>
+        <div style="font-size: 14px; font-weight: 700; color: #3fb950; background: rgba(63, 185, 80, 0.1); padding: 8px 12px; border-radius: 10px; display: inline-block; width: 100%;">📞 +82 10-4101-3301</div>
+      </div>
+    `;
+  }
+
   async function loadJobsSafe() {
     try {
       const cloudJobs = await fetchSectionItems("jobs");
-      if (Array.isArray(cloudJobs) && cloudJobs.length > 0) {
-        return cloudJobs;
-      }
+      if (Array.isArray(cloudJobs) && cloudJobs.length > 0) return cloudJobs;
     } catch (err) {
-      console.warn("Supabase jobs o'qishda muammo:", err);
+      console.warn("Jobs Supabase yuklanishda muammo:", err);
     }
-
     try {
       const res = await fetch("./jobs.json", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) return data;
       }
-    } catch {
-      // jobs.json bo'lmasa ham davom etadi
-    }
-
+    } catch {}
     return [];
   }
 
@@ -50,26 +61,21 @@
       getLibraryItems()
     ]);
 
-    if (typeof jobsData !== "undefined") {
-      jobsData = jobs.status === "fulfilled" ? jobs.value : [];
-    }
-    if (typeof carsData !== "undefined") {
-      carsData = cars.status === "fulfilled" ? cars.value : [];
-    }
-    if (typeof usedData !== "undefined") {
-      usedData = used.status === "fulfilled" ? used.value : [];
-    }
-    if (typeof libraryData !== "undefined") {
-      libraryData = library.status === "fulfilled" ? library.value : [];
-    }
+    if (typeof jobsData !== "undefined") jobsData = jobs.status === "fulfilled" ? jobs.value : [];
+    if (typeof carsData !== "undefined") carsData = cars.status === "fulfilled" ? cars.value : [];
+    if (typeof usedData !== "undefined") usedData = used.status === "fulfilled" ? used.value : [];
+    if (typeof libraryData !== "undefined") libraryData = library.status === "fulfilled" ? library.value : [];
   }
 
   async function bootApp() {
+    setupVipSplash(); // VIP Bannersiz yuklanish oynasini almashtirish
+
+    // Ma'lumotlarni yuklash va 2.5 soniya kutish taymerini parallel yurgizamiz
+    const delayPromise = new Promise((resolve) => setTimeout(resolve, 2500));
+    
     try {
-      if (typeof populateCities === "function") {
-        populateCities();
-      }
-      await loadAllSections();
+      if (typeof populateCities === "function") populateCities();
+      await Promise.all([loadAllSections(), delayPromise]);
 
       const params = new URLSearchParams(window.location.search);
       const initialSection = params.get("section");
@@ -82,12 +88,16 @@
         if (typeof renderItems === "function") renderItems();
       }
     } catch (err) {
-      console.error("Ilovani ishga tushirishda xato:", err);
+      console.error("Boot error:", err);
       if (typeof renderFilters === "function") renderFilters();
       if (typeof renderItems === "function") renderItems();
     } finally {
+      // Exactly 2.5 soniyadan keyin yoki yuklanib bo'lgach yopiladi
       if (typeof hideSplash === "function") {
         hideSplash();
+      } else {
+        const splashEl = document.getElementById("splash") || document.querySelector(".splash");
+        if (splashEl) splashEl.style.display = "none";
       }
     }
   }
