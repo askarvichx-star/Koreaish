@@ -3,84 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Koreaish — Ish e'lonlari</title>
+  <title>Koreaish — Avto, Ishlatilgan buyumlar, Do‘stlar va Kutubxona</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 20px 14px 48px; }
-    .container { max-width: 680px; margin: 0 auto; }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
+    body { background: #0d1117; color: #f0f6fc; padding: 18px 14px 48px; }
+    .container { max-width: 740px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 800; color: #e3b341; }
     .controls { display: flex; gap: 8px; align-items: center; }
-    .back-link {
-      text-decoration: none;
-      background: #161b22;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .lang-btn {
-      background: #161b22;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .lang-btn.active {
-      background: #1f6feb;
-      color: #ffffff;
-      border-color: #388bfd;
-    }
-    .search-input {
-      width: 100%;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: #f0f6fc;
-      font-size: 14px;
-      margin-bottom: 16px;
-      outline: none;
-    }
+    .back-link { text-decoration: none; background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+    .lang-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
+    .search-input { width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 12px 14px; color: #f0f6fc; font-size: 14px; margin-bottom: 12px; outline: none; }
     .search-input:focus { border-color: #388bfd; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .cat-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .cat-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
     .list { display: flex; flex-direction: column; gap: 12px; }
-    .job-card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .job-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .job-meta { font-size: 13px; color: #8b949e; margin-bottom: 10px; }
-    .job-pay { font-size: 14px; font-weight: 700; color: #3fb950; margin-bottom: 12px; }
-    .apply-btn {
-      display: inline-block;
-      text-decoration: none;
-      background: #1f6feb;
-      color: #ffffff;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-    }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .card-title { font-size: 16px; font-weight: 800; }
+    .badge { background: rgba(227, 179, 65, 0.15); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.35); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .card-meta { font-size: 13px; color: #8b949e; margin-bottom: 10px; line-height: 1.45; }
+    .card-price { font-size: 14px; font-weight: 700; color: #3fb950; margin-bottom: 12px; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .apply-btn { display: inline-block; text-decoration: none; background: #1f6feb; color: #ffffff; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; }
+    .map-btn { display: inline-block; text-decoration: none; background: #0d1117; color: #f0f6fc; border: 1px solid #30363d; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .my-loc-box { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #8b949e; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div class="title" id="pageTitle">Ish e'lonlari</div>
+      <div class="title" id="pageTitle">Koreaish</div>
       <div class="controls">
         <a href="./index.html" class="back-link" id="backBtn">Bosh sahifa</a>
         <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
@@ -88,94 +43,243 @@
       </div>
     </div>
 
-    <input type="text" id="searchInput" class="search-input" placeholder="Lavozim yoki hudud bo‘yicha qidirish..." />
+    <div class="my-loc-box">
+      <span id="myLocText">Mening joylashuvim: aniqlanmagan</span>
+      <button type="button" class="map-btn" id="shareLocBtn">Joylashuvni tekshirish</button>
+    </div>
 
-    <div class="list" id="jobsList"></div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Avto, ishlatilgan buyum, do‘st, kitob yoki ish qidirish..." />
+
+    <div class="cats" id="catsBar"></div>
+    <div class="list" id="itemsList"></div>
   </div>
 
   <script>
-    const JOBS = [
+    const CATEGORIES = [
+      { id: "all", uz: "Barchasi", ru: "Все" },
+      { id: "auto", uz: "🚗 Avtomobillar", ru: "🚗 Автомобили" },
+      { id: "used", uz: "📦 Ishlatilgan buyumlar", ru: "📦 Б/У вещи" },
+      { id: "friends", uz: "📍 Do‘stlar joylashuvi", ru: "📍 Где друзья" },
+      { id: "library", uz: "📚 Kutubxona", ru: "📚 Библиотека" },
+      { id: "jobs", uz: "💼 Ish e'lonlari", ru: "💼 Вакансии" }
+    ];
+
+    const ITEMS = [
       {
-        uzTitle: "Ishlab chiqarish liniyasi ishchisi",
-        ruTitle: "Рабочий производственной линии",
-        uzMeta: "Hudud: Gyeongsan / Daegu • To‘liq smena",
-        ruMeta: "Регион: Кёнсан / Тэгу • Полная смена",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
+        cat: "auto",
+        badgeUz: "Avto",
+        badgeRu: "Авто",
+        uzTitle: "Avtomobillar va auksion lotlari",
+        ruTitle: "Автомобили и аукционные лоты",
+        uzMeta: "Koreya auksionlari, tekshiruv va eksport yo‘nalishlari",
+        ruMeta: "Аукционы Кореи, проверка и экспортные направления",
+        uzPrice: "Kelishuv asosida",
+        ruPrice: "По договоренности"
       },
       {
-        uzTitle: "Ombor va yuklash-tushirish xodimi",
-        ruTitle: "Сотрудник склада и погрузки",
-        uzMeta: "Hudud: Busan / Gimhae • Kunduzgi / tungi",
-        ruMeta: "Регион: Пусан / Кимхэ • Дневная / ночная",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
+        cat: "used",
+        badgeUz: "Ishlatilgan buyum",
+        badgeRu: "Б/У вещь",
+        uzTitle: "Ishlatilgan elektronika, maishiy va kundalik buyumlar",
+        ruTitle: "Б/У электроника, бытовые и повседневные вещи",
+        uzMeta: "Holati: Ishlatilgan, tekshirilgan buyumlar • Donalab va lot",
+        ruMeta: "Состояние: Б/У проверенные вещи • Штучно и лотами",
+        uzPrice: "Arzon / Kelishuv asosida",
+        ruPrice: "Выгодно / По договоренности"
       },
       {
-        uzTitle: "Payvandlash va texnik xizmat",
-        ruTitle: "Сварка и техническое обслуживание",
-        uzMeta: "Hudud: Geoje / Changwon • Tajriba talab qilinadi",
-        ruMeta: "Регион: Кодже / Чханвон • Требуется опыт",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
+        cat: "used",
+        badgeUz: "Ishlatilgan buyum",
+        badgeRu: "Б/У вещь",
+        uzTitle: "Ishlatilgan mebel, asbob-uskuna va uy jihozlari",
+        ruTitle: "Б/У мебель, инструменты и вещи для дома",
+        uzMeta: "Olib ketish yoki yetkazib berish sharti bilan",
+        ruMeta: "Самовывоз или доставка по договоренности",
+        uzPrice: "Kelishuv asosida",
+        ruPrice: "По договоренности"
+      },
+      {
+        cat: "friends",
+        badgeUz: "Joylashuv",
+        badgeRu: "Локация",
+        uzTitle: "Do‘st 1 — Gyeongsan / Daegu hududi",
+        ruTitle: "Друг 1 — район Кёнсан / Тэгу",
+        uzMeta: "Oxirgi faollik: Bugun • Xaritada ko‘rish mumkin",
+        ruMeta: "Последняя активность: Сегодня • Можно открыть на карте",
+        uzPrice: "35.8252, 128.7415",
+        ruPrice: "35.8252, 128.7415",
+        mapUrl: "https://maps.google.com/?q=35.8252,128.7415"
+      },
+      {
+        cat: "friends",
+        badgeUz: "Joylashuv",
+        badgeRu: "Локация",
+        uzTitle: "Do‘st 2 — Busan hududi",
+        ruTitle: "Друг 2 — район Пусан",
+        uzMeta: "Oxirgi faollik: Bugun • Xaritada ko‘rish mumkin",
+        ruMeta: "Последняя активность: Сегодня • Можно открыть на карте",
+        uzPrice: "35.1796, 129.0756",
+        ruPrice: "35.1796, 129.0756",
+        mapUrl: "https://maps.google.com/?q=35.1796,129.0756"
+      },
+      {
+        cat: "library",
+        badgeUz: "Kutubxona",
+        badgeRu: "Библиотека",
+        uzTitle: "Koreys tili (TOPIK / lug‘at) va kundalik qo‘llanmalar",
+        ruTitle: "Корейский язык (TOPIK / словари) и справочники",
+        uzMeta: "O‘qish, tarjima va dars materiallari to‘plami",
+        ruMeta: "Подборка учебных материалов, словарей и заметок",
+        uzPrice: "Kutubxona bo‘limi",
+        ruPrice: "Раздел библиотеки"
+      },
+      {
+        cat: "library",
+        badgeUz: "Kutubxona",
+        badgeRu: "Библиотека",
+        uzTitle: "Hujjatlar, yo‘riqnomalar va foydali fayllar arxivi",
+        ruTitle: "Архив инструкций, документов и полезных материалов",
+        uzMeta: "Tartiblangan elektron kutubxona bazasi",
+        ruMeta: "Упорядоченная база материалов библиотеки",
+        uzPrice: "Kutubxona bo‘limi",
+        ruPrice: "Раздел библиотеки"
+      },
+      {
+        cat: "jobs",
+        badgeUz: "Ish e'loni",
+        badgeRu: "Вакансия",
+        uzTitle: "Zavod, qurilish va boshqa ish e'lonlari",
+        ruTitle: "Завод, стройка и другие вакансии",
+        uzMeta: "Koreyadagi dolzarb ish o‘rinlari ro‘yxati",
+        ruMeta: "Список актуальных вакансий в Корее",
+        uzPrice: "Kelishuv asosida",
+        ruPrice: "По договоренности"
       }
     ];
 
     const UI = {
       uz: {
-        title: "Ish e'lonlari",
         back: "Bosh sahifa",
-        placeholder: "Lavozim yoki hudud bo‘yicha qidirish...",
-        apply: "Bot orqali bog‘lanish"
+        placeholder: "Avto, ishlatilgan buyum, do‘st, kitob yoki ish qidirish...",
+        apply: "Bog‘lanish",
+        openMap: "Xaritada ko‘rish",
+        empty: "Ma'lumot topilmadi.",
+        locInit: "Mening joylashuvim: aniqlanmagan",
+        locBtn: "Joylashuvni tekshirish",
+        locOk: (lat, lng) => `Mening joylashuvim: ${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        locErr: "Joylashuvni olishga ruxsat berilmadi yoki brauzer qo‘llamaydi"
       },
       ru: {
-        title: "Вакансии",
         back: "Главная",
-        placeholder: "Поиск по должности или региону...",
-        apply: "Связаться через бот"
+        placeholder: "Поиск авто, б/у вещей, друзей, книг или работы...",
+        apply: "Связаться",
+        openMap: "Открыть на карте",
+        empty: "Ничего не найдено.",
+        locInit: "Мое местоположение: не определено",
+        locBtn: "Проверить локацию",
+        locOk: (lat, lng) => `Мое местоположение: ${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        locErr: "Нет доступа к геолокации"
       }
     };
 
     let currentLang = localStorage.getItem("koreaish_lang") || "uz";
+    let currentCat = "all";
+    let myCoordsText = null;
 
-    function renderJobs() {
+    function renderCats() {
+      const bar = document.getElementById("catsBar");
+      bar.innerHTML = CATEGORIES.map((c) => `
+        <button type="button" class="cat-btn ${currentCat === c.id ? "active" : ""}" data-cat="${c.id}">
+          ${currentLang === "uz" ? c.uz : c.ru}
+        </button>
+      `).join("");
+
+      bar.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentCat = btn.dataset.cat;
+          renderAll();
+        });
+      });
+    }
+
+    function renderItems() {
       const t = UI[currentLang] || UI.uz;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      document.getElementById("pageTitle").textContent = t.title;
-      document.getElementById("backBtn").textContent = t.back;
-      document.getElementById("searchInput").placeholder = t.placeholder;
-      document.querySelectorAll(".lang-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.lang === currentLang);
+      const filtered = ITEMS.filter((item) => {
+        const catOk = currentCat === "all" || item.cat === currentCat;
+        const hay = `${item.uzTitle} ${item.ruTitle} ${item.uzMeta} ${item.ruMeta} ${item.badgeUz} ${item.badgeRu}`.toLowerCase();
+        const searchOk = !q || hay.includes(q);
+        return catOk && searchOk;
       });
 
-      const filtered = JOBS.filter((j) => {
-        const hay = `${j.uzTitle} ${j.ruTitle} ${j.uzMeta} ${j.ruMeta}`.toLowerCase();
-        return !q || hay.includes(q);
-      });
+      const list = document.getElementById("itemsList");
+      if (!filtered.length) {
+        list.innerHTML = `<div style="text-align:center; color:#8b949e; padding:20px;">${t.empty}</div>`;
+        return;
+      }
 
-      const list = document.getElementById("jobsList");
-      list.innerHTML = filtered.map((j) => `
-        <div class="job-card">
-          <div class="job-title">${currentLang === "uz" ? j.uzTitle : j.ruTitle}</div>
-          <div class="job-meta">${currentLang === "uz" ? j.uzMeta : j.ruMeta}</div>
-          <div class="job-pay">${currentLang === "uz" ? j.uzPay : j.ruPay}</div>
-          <a href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" class="apply-btn">${t.apply}</a>
+      list.innerHTML = filtered.map((item) => `
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">${currentLang === "uz" ? item.uzTitle : item.ruTitle}</div>
+            <span class="badge">${currentLang === "uz" ? item.badgeUz : item.badgeRu}</span>
+          </div>
+          <div class="card-meta">${currentLang === "uz" ? item.uzMeta : item.ruMeta}</div>
+          <div class="card-price">${currentLang === "uz" ? item.uzPrice : item.ruPrice}</div>
+          <div class="card-actions">
+            <a href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" class="apply-btn">${t.apply}</a>
+            ${item.mapUrl ? `<a href="${item.mapUrl}" target="_blank" rel="noopener" class="map-btn">${t.openMap}</a>` : ""}
+          </div>
         </div>
       `).join("");
     }
+
+    function renderAll() {
+      const t = UI[currentLang] || UI.uz;
+      document.getElementById("backBtn").textContent = t.back;
+      document.getElementById("searchInput").placeholder = t.placeholder;
+      document.getElementById("shareLocBtn").textContent = t.locBtn;
+      if (!myCoordsText) {
+        document.getElementById("myLocText").textContent = t.locInit;
+      }
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === currentLang);
+      });
+      renderCats();
+      renderItems();
+    }
+
+    document.getElementById("shareLocBtn").addEventListener("click", () => {
+      const t = UI[currentLang] || UI.uz;
+      if (!navigator.geolocation) {
+        myCoordsText = t.locErr;
+        document.getElementById("myLocText").textContent = myCoordsText;
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          myCoordsText = t.locOk(pos.coords.latitude, pos.coords.longitude);
+          document.getElementById("myLocText").textContent = myCoordsText;
+        },
+        () => {
+          myCoordsText = t.locErr;
+          document.getElementById("myLocText").textContent = myCoordsText;
+        }
+      );
+    });
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentLang = btn.dataset.lang;
         localStorage.setItem("koreaish_lang", currentLang);
-        renderJobs();
+        renderAll();
       });
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderJobs);
+    document.getElementById("searchInput").addEventListener("input", renderItems);
 
-    renderJobs();
+    renderAll();
   </script>
 </body>
 </html>
