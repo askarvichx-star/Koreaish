@@ -1,110 +1,147 @@
-<script type="module">
-  import { fetchSectionItems, createSectionItem, deleteSectionItem } from "./lib.js";
-  import { getCars, addCar, removeCar } from "./cars.js";
-  import { getUsedItems, addUsedItem, removeUsedItem } from "./used.js";
-  import { getLibraryItems, addLibraryItem, removeLibraryItem } from "./library.js";
-
-  // Global API eksporti
-  window.KoreaishAPI = {
-    fetchSectionItems,
-    createSectionItem,
-    deleteSectionItem,
-    getCars,
-    addCar,
-    removeCar,
-    getUsedItems,
-    addUsedItem,
-    removeUsedItem,
-    getLibraryItems,
-    addLibraryItem,
-    removeLibraryItem
-  };
-
-  // VIP Splash Card yaratish va ko'rsatish funksiyasi
-  function setupVipSplash() {
-    const splashEl = document.getElementById("splash") || document.querySelector(".splash") || document.querySelector("[id*='splash']");
-    if (!splashEl) return;
-
-    // Splash ichini 2.5 soniyalik VIP reklama kartasi bilan almashtiramiz
-    splashEl.innerHTML = `
-      <div style="background: linear-gradient(145deg, #161b22, #1f2937); border: 1px solid rgba(227, 179, 65, 0.5); border-radius: 20px; padding: 24px; max-width: 360px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-family: sans-serif; color: #f0f6fc;">
-        <div style="display: inline-block; background: #e3b341; color: #0d1117; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; letter-spacing: 0.5px;">⭐ VIP REKLAMA</div>
-        <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 8px; color: #ffffff;">Avtomobil Savdosi va Eksport Xizmati</h3>
-        <p style="font-size: 13px; color: #9ca3af; margin-bottom: 16px; line-height: 1.4;">Koreyadagi barcha turdagi mashinalar, auksionlar va tezkor savdo takliflari.</p>
-        <div style="font-size: 14px; font-weight: 700; color: #3fb950; background: rgba(63, 185, 80, 0.1); padding: 8px 12px; border-radius: 10px; display: inline-block; width: 100%;">📞 +82 10-4101-3301</div>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1:1 Xarita va Buyumlar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0d1117; color: #f0f6fc; padding: 18px 14px 40px; }
+    .wrap { max-width: 720px; margin: 0 auto; background: #161b22; border: 1px solid #30363d; border-radius: 20px; padding: 18px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .title { font-size: 18px; font-weight: 800; color: #e3b341; }
+    .lang { display: flex; gap: 6px; }
+    .lang-btn { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: #1f6feb; color: #fff; border-color: #388bfd; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 10px; text-align: center; }
+    .val { font-size: 17px; font-weight: 800; color: #3fb950; }
+    .lbl { font-size: 11px; color: #8b949e; margin-top: 2px; }
+    .map-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .cell { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 14px 8px; color: #f0f6fc; font-size: 15px; font-weight: 800; cursor: pointer; min-height: 64px; display: flex; align-items: center; justify-content: center; }
+    .cell.selected { border-color: #388bfd; background: rgba(31, 111, 235, 0.16); }
+    .cell.matched { border-color: #3fb950; background: rgba(63, 185, 80, 0.16); }
+    .status { background: #0d1117; border: 1px solid #30363d; border-radius: 14px; padding: 12px; font-size: 14px; margin-bottom: 12px; text-align: center; font-weight: 700; }
+    .reset { width: 100%; background: #1f6feb; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="mapGame">
+    <div class="top">
+      <div class="title">1:1</div>
+      <div class="lang">
+        <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+        <button type="button" class="lang-btn" data-lang="ru">RU</button>
       </div>
-    `;
-  }
+    </div>
 
-  async function loadJobsSafe() {
-    try {
-      const cloudJobs = await fetchSectionItems("jobs");
-      if (Array.isArray(cloudJobs) && cloudJobs.length > 0) return cloudJobs;
-    } catch (err) {
-      console.warn("Jobs Supabase yuklanishda muammo:", err);
+    <div class="stats">
+      <div class="stat">
+        <div class="val" id="mScore">0</div>
+        <div class="lbl">1:1</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="mTries">0</div>
+        <div class="lbl">1:1</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="mPct">0%</div>
+        <div class="lbl">1:1 %</div>
+      </div>
+    </div>
+
+    <div class="map-grid" id="mapGrid"></div>
+    <div class="status" id="mStatus">1:1</div>
+    <button type="button" class="reset" id="mReset">1:1</button>
+  </div>
+
+  <script>
+    const ITEMS = ["🚗", "🔧", "💼", "⭐"];
+    let cells = [];
+    let first = null;
+    let matched = new Set();
+    let score = 0;
+    let tries = 0;
+
+    function buildMap() {
+      cells = [...ITEMS, ...ITEMS, ...ITEMS, ...ITEMS]
+        .map((icon, idx) => ({
+          uid: idx,
+          pairId: idx % 4,
+          icon
+        }))
+        .sort(() => Math.random() - 0.5);
+      first = null;
+      matched.clear();
+      score = 0;
+      tries = 0;
+      renderMap("1:1");
     }
-    try {
-      const res = await fetch("./jobs.json", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) return data;
+
+    function updateMapStats() {
+      document.getElementById("mScore").textContent = score;
+      document.getElementById("mTries").textContent = tries;
+      document.getElementById("mPct").textContent = tries > 0 ? Math.round((score / tries) * 100) + "%" : "0%";
+    }
+
+    function renderMap(msg) {
+      const grid = document.getElementById("mapGrid");
+      grid.innerHTML = cells.map((c) => {
+        const cls = ["cell"];
+        if (first && first.uid === c.uid) cls.push("selected");
+        if (matched.has(c.uid)) cls.push("matched");
+        return `<button type="button" class="${cls.join(" ")}" data-uid="${c.uid}">${c.icon}</button>`;
+      }).join("");
+
+      document.getElementById("mStatus").textContent = msg;
+
+      grid.querySelectorAll(".cell").forEach((btn) => {
+        btn.addEventListener("click", () => pickCell(Number(btn.dataset.uid)));
+      });
+
+      updateMapStats();
+    }
+
+    function pickCell(uid) {
+      const cell = cells.find((c) => c.uid === uid);
+      if (!cell || matched.has(uid)) return;
+
+      if (!first) {
+        first = cell;
+        renderMap("1:1");
+        return;
       }
-    } catch {}
-    return [];
-  }
 
-  async function loadAllSections() {
-    const [jobs, cars, used, library] = await Promise.allSettled([
-      loadJobsSafe(),
-      getCars(),
-      getUsedItems(),
-      getLibraryItems()
-    ]);
-
-    if (typeof jobsData !== "undefined") jobsData = jobs.status === "fulfilled" ? jobs.value : [];
-    if (typeof carsData !== "undefined") carsData = cars.status === "fulfilled" ? cars.value : [];
-    if (typeof usedData !== "undefined") usedData = used.status === "fulfilled" ? used.value : [];
-    if (typeof libraryData !== "undefined") libraryData = library.status === "fulfilled" ? library.value : [];
-  }
-
-  async function bootApp() {
-    setupVipSplash(); // VIP Bannersiz yuklanish oynasini almashtirish
-
-    // Ma'lumotlarni yuklash va 2.5 soniya kutish taymerini parallel yurgizamiz
-    const delayPromise = new Promise((resolve) => setTimeout(resolve, 2500));
-    
-    try {
-      if (typeof populateCities === "function") populateCities();
-      await Promise.all([loadAllSections(), delayPromise]);
-
-      const params = new URLSearchParams(window.location.search);
-      const initialSection = params.get("section");
-      const validSections = ["jobs", "cars", "used", "library"];
-
-      if (initialSection && validSections.includes(initialSection) && typeof setSection === "function") {
-        setSection(initialSection);
-      } else {
-        if (typeof renderFilters === "function") renderFilters();
-        if (typeof renderItems === "function") renderItems();
+      if (first.uid === cell.uid) {
+        first = null;
+        renderMap("1:1");
+        return;
       }
-    } catch (err) {
-      console.error("Boot error:", err);
-      if (typeof renderFilters === "function") renderFilters();
-      if (typeof renderItems === "function") renderItems();
-    } finally {
-      // Exactly 2.5 soniyadan keyin yoki yuklanib bo'lgach yopiladi
-      if (typeof hideSplash === "function") {
-        hideSplash();
+
+      tries += 1;
+      if (first.pairId === cell.pairId) {
+        score += 1;
+        matched.add(first.uid);
+        matched.add(cell.uid);
+        first = null;
+        renderMap("1:1 ✅");
       } else {
-        const splashEl = document.getElementById("splash") || document.querySelector(".splash");
-        if (splashEl) splashEl.style.display = "none";
+        first = null;
+        renderMap("1:1 ❌");
       }
     }
-  }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootApp);
-  } else {
-    bootApp();
-  }
-</script>
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMap(document.getElementById("mStatus").textContent);
+      });
+    });
+
+    document.getElementById("mReset").addEventListener("click", buildMap);
+
+    buildMap();
+  </script>
+</body>
+</html>
