@@ -1,0 +1,349 @@
+  <script type="module">
+    import {
+      KOREA_CITIES,
+      haversineKm,
+      sanitizePhone
+    } from "./lib.js";
+    import { CarsModule, CAR_CATEGORIES } from "./cars.js";
+    import { UsedModule, USED_CATEGORIES } from "./used.js";
+    import { LibraryModule, LIBRARY_MODES } from "./library.js";
+
+    const JOB_CATEGORIES = ["Barchasi", "Zavod", "Qurilish", "Ombor", "Kemasozlik", "Avto", "Qishloq xo‘jaligi", "Xizmat"];
+
+    let jobsData = [];
+    let activeSection = "jobs";
+    let activeFilter = "Barchasi";
+    let searchQuery = "";
+    let userCenter = { lat: 35.8251, lng: 128.7415 };
+    let maxRadiusKm = "all";
+    let leafletMap = null;
+    let markersLayer = null;
+    let currentDetail = null;
+    let currentPhotoIdx = 0;
+
+    function openDetailModal(payload) {
+      currentDetail = payload;
+      currentPhotoIdx = 0;
+      document.getElementById("detailTitle").textContent = payload.title || "";
+      document.getElementById("detailPrice").textContent = payload.price || "";
+      document.getElementById("detailPills").innerHTML = (payload.pills || [])
+        .map((p) => `<span class="pill">${p}</span>`)
+        .join("");
+      document.getElementById("detailLocation").textContent = payload.locationText || "";
+      document.getElementById("detailDesc").textContent = payload.description || "";
+      document.getElementById("detailSeller").textContent = payload.sellerText || "";
+      document.getElementById("detailPhoneText").textContent = `📞 ${payload.phone || ""}`;
+      document.getElementById("detailCallLink").href = `tel:${sanitizePhone(payload.phone)}`;
+      updateSlider();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    const updateCount = (txt) => { document.getElementById("itemCount").textContent = txt; };
+
+    const carsModule = new CarsModule({ onOpenDetail: openDetailModal, onCountChange: updateCount });
+    const usedModule = new UsedModule({
+      onOpenDetail: openDetailModal,
+      onCountChange: updateCount,
+      getMapContext: () => ({ userCenter, maxRadiusKm })
+    });
+    const libraryModule = new LibraryModule({ onOpenDetail: openDetailModal, onCountChange: updateCount });
+
+    function populateCities() {
+      const jumpSel = document.getElementById("cityJumpSelect");
+      const usedCitySel = document.getElementById("usedCity");
+
+      jumpSel.innerHTML = KOREA_CITIES.map(
+        (c) => `<option value="${c.lat},${c.lng},${c.zoom}">${c.name}</option>`
+      ).join("");
+
+      usedCitySel.innerHTML = KOREA_CITIES.filter((c) => c.name !== "Butun Koreya")
+        .map((c) => `<option value="${c.name}" data-lat="${c.lat}" data-lng="${c.lng}">${c.name}</option>`)
+        .join("");
+    }
+
+    function hideSplash() {
+      setTimeout(() => { document.getElementById("splashScreen")?.classList.add("hide"); }, 2500);
+    }
+
+    function initKoreaMap() {
+      if (leafletMap) {
+        setTimeout(() => leafletMap.invalidateSize(), 120);
+        return;
+      }
+      leafletMap = L.map("koreaMap").setView([36.3504, 127.85], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(leafletMap);
+      markersLayer = L.layerGroup().addTo(leafletMap);
+    }
+
+    function updateMarkers(items) {
+      if (!leafletMap || !markersLayer) return;
+      markersLayer.clearLayers();
+      L.circleMarker([userCenter.lat, userCenter.lng], { radius: 7, color: "#ffffff", fillColor: "#1f6feb", fillOpacity: 1 })
+        .bindPopup("Sizning nuqtangiz").addTo(markersLayer);
+
+      items.forEach((item) => {
+        if (typeof item.lat !== "number" || typeof item.lng !== "number") return;
+        const dist = haversineKm(userCenter.lat, userCenter.lng, item.lat, item.lng).toFixed(1);
+        L.marker([item.lat, item.lng])
+          .bindPopup(`<strong>${item.title}</strong><br/>${item.price} · ${item.city} (~${dist} km)<br/><a href="tel:${sanitizePhone(item.phone)}">📞 ${item.phone}</a>`)
+          .addTo(markersLayer);
+      });
+    }
+
+    function renderFilters() {
+      const list = activeSection === "jobs" ? JOB_CATEGORIES
+        : activeSection === "cars" ? CAR_CATEGORIES
+        : activeSection === "used" ? USED_CATEGORIES
+        : LIBRARY_MODES;
+
+      document.getElementById("filters").innerHTML = list
+        .map((c) => `<button type="button" class="filter-btn ${c === activeFilter ? "active" : ""}" data-filter="${c}">${c}</button>`)
+        .join("");
+    }
+
+    function renderItems() {
+      const listEl = document.getElementById("itemsList");
+      const countEl = document.getElementById("itemCount");
+      const q = searchQuery.trim().toLowerCase();
+
+      if (activeSection === "jobs") {
+        const filtered = jobsData.filter((job) => {
+          const catOk = activeFilter === "Barchasi" || job.category === activeFilter;
+          if (!catOk) return false;
+          if (!q) return true;
+          return [job.title, job.location, job.category, job.pay_type, job.salary_range, job.visa_info, job.description]
+            .filter(Boolean).join(" ").toLowerCase().includes(q);
+        });
+        countEl.textContent = `${filtered.length} ta ish`;
+        listEl.innerHTML = filtered.length ? filtered.map((job) => `
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">${job.title || ""}</div>
+              <div class="badge">${job.pay_type || "Kelishiladi"}</div>
+            </div>
+            <div class="meta">💰 <strong>${job.salary_range || job.pay_type || "Kelishiladi"}</strong><br/>📍 ${job.location || ""} · 🏷️ ${job.category || ""}<br/>🛂 ${job.visa_info || ""}</div>
+            <div class="desc">${job.description || ""}</div>
+            <div class="contact-box"><span>👤 ${job.contact_name || "Mas'ul"}</span><span>📞 ${job.phone || ""}</span></div>
+            <a href="tel:${sanitizePhone(job.phone)}" class="btn-contact">Bog‘lanish</a>
+          </article>`).join("") : `<div class="empty">Mos ish e'loni topilmadi.</div>`;
+        return;
+      }
+
+      if (activeSection === "cars") {
+        carsModule.renderList(listEl, { category: activeFilter, query: searchQuery });
+        return;
+      }
+
+      if (activeSection === "used") {
+        initKoreaMap();
+        const currentList = usedModule.renderList(listEl, { category: activeFilter, query: searchQuery });
+        updateMarkers(currentList);
+        return;
+      }
+
+      if (activeSection === "library") {
+        libraryModule.renderList(listEl, { mode: activeFilter, query: searchQuery });
+      }
+    }
+
+    function setSection(sec) {
+      activeSection = sec;
+      activeFilter = "Barchasi";
+      document.querySelectorAll(".sec-btn").forEach((b) => b.classList.toggle("active", b.dataset.section === sec));
+      document.getElementById("mapPanel").classList.toggle("show", sec === "used");
+      document.getElementById("fabAddItem").classList.toggle("show", sec !== "jobs");
+      renderFilters();
+      renderItems();
+    }
+
+    document.getElementById("sectionTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sec-btn");
+      if (btn) setSection(btn.dataset.section);
+    });
+
+    document.getElementById("cityJumpSelect").addEventListener("change", (e) => {
+      const [lat, lng, zoom] = e.target.value.split(",").map(Number);
+      userCenter = { lat, lng };
+      document.getElementById("gpsStatus").textContent = `Nuqta: ${e.target.options[e.target.selectedIndex].text}`;
+      if (leafletMap) leafletMap.setView([lat, lng], zoom || 8);
+      renderItems();
+    });
+
+    document.getElementById("btnLocateMe").addEventListener("click", () => {
+      const st = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) { st.textContent = "GPS qo‘llab-quvvatlanmaydi"; return; }
+      st.textContent = "Joylashuv aniqlanmoqda...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCenter = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          st.textContent = `Joylashuv: ${userCenter.lat.toFixed(3)}, ${userCenter.lng.toFixed(3)}`;
+          if (leafletMap) leafletMap.setView([userCenter.lat, userCenter.lng], 9);
+          renderItems();
+        },
+        () => { st.textContent = "GPS ruxsati berilmadi — shahar ro‘yxatidan tanlang"; }
+      );
+    });
+
+    document.getElementById("radiusRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".rad-btn");
+      if (!btn) return;
+      maxRadiusKm = btn.dataset.radius;
+      document.querySelectorAll(".rad-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderItems();
+    });
+
+    document.getElementById("fabAddItem").addEventListener("click", () => {
+      if (activeSection === "cars") document.getElementById("addCarModal").classList.add("open");
+      if (activeSection === "used") document.getElementById("addUsedModal").classList.add("open");
+      if (activeSection === "library") document.getElementById("addBookModal").classList.add("open");
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => { document.getElementById(btn.dataset.close)?.classList.remove("open"); });
+    });
+
+    function renderThumbs(previewEl, photos) {
+      previewEl.innerHTML = photos.map((src) => `<img src="${src}" class="preview-thumb" alt="" />`).join("");
+    }
+
+    document.getElementById("carPhotos").addEventListener("change", async (e) => {
+      const list = await carsModule.handlePhotoInput(e.target.files);
+      renderThumbs(document.getElementById("carPhotoPreview"), list);
+    });
+
+    document.getElementById("usedPhotos").addEventListener("change", async (e) => {
+      const list = await usedModule.handlePhotoInput(e.target.files);
+      renderThumbs(document.getElementById("usedPhotoPreview"), list);
+    });
+
+    document.getElementById("bookPhotos").addEventListener("change", async (e) => {
+      const list = await libraryModule.handlePhotoInput(e.target.files);
+      renderThumbs(document.getElementById("bookPhotoPreview"), list);
+    });
+
+    document.getElementById("carForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      carsModule.addCar({
+        title: document.getElementById("carTitle").value,
+        price: document.getElementById("carPrice").value,
+        year: document.getElementById("carYear").value,
+        mileage: document.getElementById("carMileage").value,
+        category: document.getElementById("carCategory").value,
+        location: document.getElementById("carLocation").value,
+        contactName: document.getElementById("carContactName").value,
+        phone: document.getElementById("carPhone").value,
+        description: document.getElementById("carDesc").value
+      });
+      e.target.reset();
+      document.getElementById("carPhotoPreview").innerHTML = "";
+      document.getElementById("addCarModal").classList.remove("open");
+      renderItems();
+    });
+
+    document.getElementById("usedForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const citySel = document.getElementById("usedCity");
+      const opt = citySel.options[citySel.selectedIndex];
+      usedModule.addUsed({
+        title: document.getElementById("usedTitle").value,
+        price: document.getElementById("usedPrice").value,
+        condition: document.getElementById("usedCondition").value,
+        category: document.getElementById("usedCategory").value,
+        city: citySel.value,
+        lat: opt.dataset.lat,
+        lng: opt.dataset.lng,
+        phone: document.getElementById("usedPhone").value,
+        description: document.getElementById("usedDesc").value
+      });
+      e.target.reset();
+      document.getElementById("usedPhotoPreview").innerHTML = "";
+      document.getElementById("addUsedModal").classList.remove("open");
+      renderItems();
+    });
+
+    document.getElementById("bookForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      libraryModule.addBook({
+        title: document.getElementById("bookTitle").value,
+        mode: document.getElementById("bookMode").value,
+        priceLabel: document.getElementById("bookPrice").value,
+        city: document.getElementById("bookCity").value,
+        contactName: document.getElementById("bookContactName").value,
+        phone: document.getElementById("bookPhone").value,
+        description: document.getElementById("bookDesc").value
+      });
+      e.target.reset();
+      document.getElementById("bookPhotoPreview").innerHTML = "";
+      document.getElementById("addBookModal").classList.remove("open");
+      renderItems();
+    });
+
+    function updateSlider() {
+      if (!currentDetail) return;
+      const photos = currentDetail.photos?.length ? currentDetail.photos : ["https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=75"];
+      if (currentPhotoIdx < 0) currentPhotoIdx = photos.length - 1;
+      if (currentPhotoIdx >= photos.length) currentPhotoIdx = 0;
+      document.getElementById("sliderImg").src = photos[currentPhotoIdx];
+      document.getElementById("sliderCounter").textContent = `${currentPhotoIdx + 1} / ${photos.length}`;
+    }
+
+    document.getElementById("prevPhotoBtn").addEventListener("click", () => { currentPhotoIdx--; updateSlider(); });
+    document.getElementById("nextPhotoBtn").addEventListener("click", () => { currentPhotoIdx++; updateSlider(); });
+
+    document.getElementById("copyPhoneBtn").addEventListener("click", async () => {
+      if (!currentDetail?.phone) return;
+      try {
+        await navigator.clipboard.writeText(currentDetail.phone);
+        document.getElementById("copyPhoneBtn").textContent = "Nusxalandi!";
+        setTimeout(() => { document.getElementById("copyPhoneBtn").textContent = "Nusxalash"; }, 1500);
+      } catch {}
+    });
+
+    document.getElementById("btnAll").addEventListener("click", () => {
+      document.getElementById("searchPanel").classList.remove("open");
+      document.getElementById("btnAll").classList.add("active");
+      document.getElementById("btnSearch").classList.remove("active");
+      activeFilter = "Barchasi";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      renderFilters();
+      renderItems();
+    });
+
+    document.getElementById("btnSearch").addEventListener("click", () => {
+      document.getElementById("searchPanel").classList.add("open");
+      document.getElementById("btnSearch").classList.add("active");
+      document.getElementById("btnAll").classList.remove("active");
+      document.getElementById("searchInput").focus();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderItems();
+    });
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderFilters();
+      renderItems();
+    });
+
+    async function init() {
+      populateCities();
+      try {
+        const res = await fetch(`./jobs.json?v=${Date.now()}`, { cache: "no-store" });
+        const d = await res.json();
+        jobsData = Array.isArray(d) ? d : [];
+      } catch {
+        jobsData = [];
+      }
+      renderFilters();
+      renderItems();
+      hideSplash();
+    }
+
+    init();
+  </script>
