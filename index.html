@@ -3,133 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Koreaish — Ish e'lonlari</title>
+  <title>Koreaish — Avto, Qismlar va E'lonlar</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 20px 14px 48px; }
+    body { background: #0d1117; color: #f0f6fc; padding: 18px 14px 40px; }
     .container { max-width: 720px; margin: 0 auto; }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 800; color: #e3b341; }
     .controls { display: flex; gap: 8px; align-items: center; }
-    .back-link {
-      text-decoration: none;
-      background: #161b22;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .lang-btn {
-      background: #161b22;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .lang-btn.active {
-      background: #1f6feb;
-      color: #ffffff;
-      border-color: #388bfd;
-    }
-    .search-input {
-      width: 100%;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: #f0f6fc;
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-    }
+    .back-link { text-decoration: none; background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+    .lang-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
+    .search-input { width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 12px 14px; color: #f0f6fc; font-size: 14px; margin-bottom: 12px; outline: none; }
     .search-input:focus { border-color: #388bfd; }
-    .cats {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 16px;
-    }
-    .cat-btn {
-      background: #161b22;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .cat-btn.active {
-      background: #1f6feb;
-      color: #ffffff;
-      border-color: #388bfd;
-    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .cat-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .cat-btn.active { background: #1f6feb; color: #ffffff; border-color: #388bfd; }
     .list { display: flex; flex-direction: column; gap: 12px; }
-    .job-card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .job-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-    .job-title { font-size: 16px; font-weight: 800; }
-    .job-badge {
-      background: rgba(56, 139, 253, 0.15);
-      color: #79c0ff;
-      border: 1px solid rgba(56, 139, 253, 0.35);
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .job-meta { font-size: 13px; color: #8b949e; margin-bottom: 10px; }
-    .job-pay { font-size: 14px; font-weight: 700; color: #3fb950; margin-bottom: 12px; }
-    .apply-btn {
-      display: inline-block;
-      text-decoration: none;
-      background: #1f6feb;
-      color: #ffffff;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .empty {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
-      color: #8b949e;
-      font-size: 14px;
-    }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .card-title { font-size: 16px; font-weight: 800; }
+    .badge { background: rgba(227, 179, 65, 0.15); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.35); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .card-meta { font-size: 13px; color: #8b949e; margin-bottom: 10px; line-height: 1.4; }
+    .card-price { font-size: 14px; font-weight: 700; color: #3fb950; margin-bottom: 12px; }
+    .apply-btn { display: inline-block; text-decoration: none; background: #1f6feb; color: #ffffff; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div class="title" id="pageTitle">Ish e'lonlari</div>
+      <div class="title" id="pageTitle">Koreaish & Korea_avtoo</div>
       <div class="controls">
         <a href="./index.html" class="back-link" id="backBtn">Bosh sahifa</a>
         <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
@@ -137,128 +40,90 @@
       </div>
     </div>
 
-    <input type="text" id="searchInput" class="search-input" placeholder="Lavozim, yo‘nalish yoki hudud bo‘yicha qidirish..." />
+    <input type="text" id="searchInput" class="search-input" placeholder="Avto, ehtiyot qism, auksion yoki ish qidirish..." />
 
     <div class="cats" id="catsBar"></div>
-    <div class="list" id="jobsList"></div>
+    <div class="list" id="itemsList"></div>
   </div>
 
   <script>
     const CATEGORIES = [
       { id: "all", uz: "Barchasi", ru: "Все" },
-      { id: "factory", uz: "Zavod / Ishlab chiqarish", ru: "Завод / Производство" },
-      { id: "construction", uz: "Qurilish / Kema", ru: "Стройка / Судостроение" },
-      { id: "auto", uz: "Avto / Texnika", ru: "Авто / Техника" },
-      { id: "logistics", uz: "Ombor / Logistika", ru: "Склад / Логистика" },
-      { id: "farm", uz: "Qishloq xo‘jaligi", ru: "Сельское хозяйство" },
-      { id: "service", uz: "Xizmat / Ovqatlanish", ru: "Сервис / Общепит" }
+      { id: "auto", uz: "🚗 Avtomobillar (Auksion)", ru: "🚗 Автомобили (Аукцион)" },
+      { id: "parts", uz: "🔧 Ishlatilgan OEM Qismlar", ru: "🔧 Б/У OEM Запчасти" },
+      { id: "jobs", uz: "💼 Ish e'lonlari", ru: "💼 Вакансии" }
     ];
 
-    const JOBS = [
+    const ITEMS = [
       {
-        cat: "factory",
-        badgeUz: "Zavod",
-        badgeRu: "Завод",
-        uzTitle: "Ishlab chiqarish liniyasi ishchisi",
-        ruTitle: "Рабочий производственной линии",
-        uzMeta: "Hudud: Gyeongsan / Daegu • To‘liq smena",
-        ruMeta: "Регион: Кёнсан / Тэгу • Полная смена",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
+        cat: "auto",
+        badgeUz: "Auksion / Eksport",
+        badgeRu: "Аукцион / Экспорт",
+        uzTitle: "Avtomobillar auksion lotlari (Koreya auksionlari)",
+        ruTitle: "Автомобильные аукционные лоты (Аукционы Кореи)",
+        uzMeta: "Yo‘nalish: MDH, BAA, Yevropa • Shikastlangan / Ishlatilgan avto zakazga",
+        ruMeta: "Направление: СНГ, ОАЭ, Европа • Б/У и поврежденные авто под заказ",
+        uzPrice: "Narx: Auksion narxi bo‘yicha",
+        ruPrice: "Цена: По ставкам аукциона"
       },
       {
-        cat: "construction",
+        cat: "parts",
+        badgeUz: "Ishlatilgan OEM",
+        badgeRu: "Б/У OEM",
+        uzTitle: "Farlar, rul reykasi, reduktor va korpus qismlari",
+        ruTitle: "Фары, рулевые рейки, редукторы и кузовные детали",
+        uzMeta: "Holati: Original tekshirilgan b/u qismlar • Korea auksion/razborka",
+        ruMeta: "Состояние: Оригинальные проверенные б/у детали из Кореи",
+        uzPrice: "Narx: Kelishuv asosida",
+        ruPrice: "Цена: По договоренности"
+      },
+      {
+        cat: "parts",
+        badgeUz: "Deteyling / Parovka",
+        badgeRu: "Детейлинг / Полировка",
+        uzTitle: "Keramik parovka pastalari va deteyling buyumlari",
+        ruTitle: "Керамические полировальные пасты и автохимия",
+        uzMeta: "Turi: Premium sifatli polirovka va kuzov parvarish vositalari",
+        ruMeta: "Тип: Премиальная автохимия и средства ухода за кузовом",
+        uzPrice: "Narx: Ulgurji va donalab",
+        ruPrice: "Цена: Оптом и в розницу"
+      },
+      {
+        cat: "jobs",
         badgeUz: "Qurilish / Kema",
         badgeRu: "Стройка / Верфь",
         uzTitle: "Payvandlash va iskala (scaffolding) ishchisi",
         ruTitle: "Сварщик и сборщик лесов",
         uzMeta: "Hudud: Geoje / Changwon • Tajriba talab qilinadi",
         ruMeta: "Регион: Кодже / Чханвон • Требуется опыт",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
+        uzPrice: "Maosh: Kelishuv asosida",
+        ruPrice: "Оплата: По договоренности"
       },
       {
-        cat: "construction",
-        badgeUz: "Qurilish",
-        badgeRu: "Стройка",
-        uzTitle: "Ichki pardozlash va montaj ustasi",
-        ruTitle: "Мастер отделки и монтажа",
-        uzMeta: "Hudud: Incheon / Suwon • Kunduzgi ish",
-        ruMeta: "Регион: Инчхон / Сувон • Дневной график",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
-      },
-      {
-        cat: "auto",
-        badgeUz: "Avto / Texnika",
-        badgeRu: "Авто / Техника",
-        uzTitle: "Avtoservis, tayyorlash va deteyling xodimi",
-        ruTitle: "Сотрудник автосервиса, подготовки и детейлинга",
-        uzMeta: "Hudud: Busan / Gyeongsan • Avto va qismlar bilan ishlash",
-        ruMeta: "Регион: Пусан / Кёнсан • Работа с авто и деталями",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
-      },
-      {
-        cat: "auto",
-        badgeUz: "Avto / Texnika",
-        badgeRu: "Авто / Техника",
-        uzTitle: "Maxsus texnika va ehtiyot qismlar yordamchisi",
-        ruTitle: "Помощник по спецтехнике и запчастям",
-        uzMeta: "Hudud: Hwaseong / Gimhae • Tajriba afzal",
-        ruMeta: "Регион: Хвасон / Кимхэ • Опыт приветствуется",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
-      },
-      {
-        cat: "logistics",
-        badgeUz: "Ombor / Logistika",
-        badgeRu: "Склад / Логистика",
-        uzTitle: "Ombor xodimi va yuk saralovchi",
-        ruTitle: "Сотрудник склада и сортировщик грузов",
-        uzMeta: "Hudud: Pyeongtaek / Busan • Smenali grafik",
-        ruMeta: "Регион: Пхёнтхэк / Пусан • Сменный график",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
-      },
-      {
-        cat: "farm",
-        badgeUz: "Qishloq xo‘jaligi",
-        badgeRu: "Сельское хозяйство",
-        uzTitle: "Issiqxona va fermer xo‘jaligi ishchisi",
-        ruTitle: "Работник теплицы и фермерского хозяйства",
-        uzMeta: "Hudud: Jeonnam / Chungnam • Mavsumiy / doimiy",
-        ruMeta: "Регион: Чолла-Намдо / Чхунчхон-Намдо • Постоянно",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
-      },
-      {
-        cat: "service",
-        badgeUz: "Xizmat / Ovqatlanish",
-        badgeRu: "Сервис / Общепит",
-        uzTitle: "Oshxona yordamchisi va xizmat ko‘rsatish xodimi",
-        ruTitle: "Помощник на кухне и персонал сервиса",
-        uzMeta: "Hudud: Seoul / Daegu • Yotoq/ovqat sharoiti kelishiladi",
-        ruMeta: "Регион: Сеул / Тэгу • Условия по договоренности",
-        uzPay: "Maosh: kelishuv asosida",
-        ruPay: "Оплата: по договоренности"
+        cat: "jobs",
+        badgeUz: "Zavod",
+        badgeRu: "Завод",
+        uzTitle: "Zavod / Ishlab chiqarish liniyasi xodimi",
+        ruTitle: "Рабочий производственной линии",
+        uzMeta: "Hudud: Gyeongsan / Daegu • Smenali ish",
+        ruMeta: "Регион: Кёнсан / Тэгу • Сменный график",
+        uzPrice: "Maosh: Kelishuv asosida",
+        ruPrice: "Оплата: По договоренности"
       }
     ];
 
     const UI = {
       uz: {
-        title: "Ish e'lonlari",
         back: "Bosh sahifa",
-        placeholder: "Lavozim, yo‘nalish yoki hudud bo‘yicha qidirish...",
+        placeholder: "Avto, ehtiyot qism, auksion yoki ish qidirish...",
         apply: "Bot orqali bog‘lanish",
-        empty: "Mos e’lon topilmadi."
+        empty: "Ma'lumot topilmadi."
       },
       ru: {
-        title: "Вакансии",
         back: "Главная",
-        placeholder: "Поиск по должности, направлению или региону...",
+        placeholder: "Поиск авто, запчастей, аукциона или работы...",
         apply: "Связаться через бот",
-        empty: "Подходящих вакансий не найдено."
+        empty: "Ничего не найдено."
       }
     };
 
@@ -281,31 +146,31 @@
       });
     }
 
-    function renderJobs() {
+    function renderItems() {
       const t = UI[currentLang] || UI.uz;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const filtered = JOBS.filter((j) => {
-        const catOk = currentCat === "all" || j.cat === currentCat;
-        const hay = `${j.uzTitle} ${j.ruTitle} ${j.uzMeta} ${j.ruMeta} ${j.badgeUz} ${j.badgeRu}`.toLowerCase();
+      const filtered = ITEMS.filter((item) => {
+        const catOk = currentCat === "all" || item.cat === currentCat;
+        const hay = `${item.uzTitle} ${item.ruTitle} ${item.uzMeta} ${item.ruMeta} ${item.badgeUz} ${item.badgeRu}`.toLowerCase();
         const searchOk = !q || hay.includes(q);
         return catOk && searchOk;
       });
 
-      const list = document.getElementById("jobsList");
+      const list = document.getElementById("itemsList");
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty">${t.empty}</div>`;
+        list.innerHTML = `<div style="text-align:center; color:#8b949e; padding:20px;">${t.empty}</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map((j) => `
-        <div class="job-card">
-          <div class="job-top">
-            <div class="job-title">${currentLang === "uz" ? j.uzTitle : j.ruTitle}</div>
-            <span class="job-badge">${currentLang === "uz" ? j.badgeUz : j.badgeRu}</span>
+      list.innerHTML = filtered.map((item) => `
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">${currentLang === "uz" ? item.uzTitle : item.ruTitle}</div>
+            <span class="badge">${currentLang === "uz" ? item.badgeUz : item.badgeRu}</span>
           </div>
-          <div class="job-meta">${currentLang === "uz" ? j.uzMeta : j.ruMeta}</div>
-          <div class="job-pay">${currentLang === "uz" ? j.uzPay : j.ruPay}</div>
+          <div class="card-meta">${currentLang === "uz" ? item.uzMeta : item.ruMeta}</div>
+          <div class="card-price">${currentLang === "uz" ? item.uzPrice : item.ruPrice}</div>
           <a href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" class="apply-btn">${t.apply}</a>
         </div>
       `).join("");
@@ -313,14 +178,13 @@
 
     function renderAll() {
       const t = UI[currentLang] || UI.uz;
-      document.getElementById("pageTitle").textContent = t.title;
       document.getElementById("backBtn").textContent = t.back;
       document.getElementById("searchInput").placeholder = t.placeholder;
       document.querySelectorAll(".lang-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.lang === currentLang);
       });
       renderCats();
-      renderJobs();
+      renderItems();
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -331,7 +195,7 @@
       });
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderJobs);
+    document.getElementById("searchInput").addEventListener("input", renderItems);
 
     renderAll();
   </script>
