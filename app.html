@@ -6,12 +6,34 @@
   <title>Koreaish</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 72px; }
+    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 80px; }
     .wrap { max-width: 680px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .logo { font-size: 20px; font-weight: 900; color: #e3b341; }
-    .status-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; }
-    .btn-add { width: 100%; background: #238636; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .logo { font-size: 22px; font-weight: 900; color: #e3b341; }
+
+    /* O'ng pastki burchakdagi suzuvchi + tugmasi */
+    .fab-add {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+      color: #fff;
+      border: none;
+      font-size: 28px;
+      font-weight: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      cursor: pointer;
+      z-index: 90;
+      line-height: 1;
+    }
+    .fab-add:active { transform: scale(0.95); }
+
     .box { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
     .inp, .sel, .ta { width: 100%; background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 10px; color: #fff; font-size: 13px; margin-bottom: 8px; outline: none; }
     .ta { min-height: 68px; resize: vertical; }
@@ -47,15 +69,7 @@
   <div class="wrap">
     <div class="top">
       <div class="logo">Koreaish</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="b-sec" type="button" onclick="openLocModal()">📍 Joylashuvim</button>
-        <button class="b-sec" type="button" onclick="syncSupabase(true)">Yangilash</button>
-        <button class="b-sec" type="button" onclick="resetDemo()">Tiklash</button>
-      </div>
     </div>
-    <div class="status-bar" id="syncStatus">Joylashuv: Gyeongsan • Rejim: lokal tezkor kesh</div>
-
-    <button class="btn-add" type="button" onclick="openAddModal()">➕ Yangi e'lon qo‘shish</button>
 
     <div class="box">
       <input class="inp" id="q" type="text" placeholder="Qidirish (Avto, marka, ish, buyum, kitob)..." oninput="draw()" />
@@ -80,6 +94,9 @@
 
     <div id="list"></div>
   </div>
+
+  <!-- O'ng pastki burchakdagi suzuvchi + tugmasi -->
+  <button class="fab-add" type="button" onclick="openAddModal()">+</button>
 
   <!-- E'LON QO'SHISH / TAHRIRLASH MODALI -->
   <div class="modal" id="m">
@@ -144,38 +161,10 @@
         <textarea class="ta" id="desc" required placeholder="Qo‘shimcha ma'lumot va telefon raqam..."></textarea>
 
         <div style="display:flex;gap:8px;margin-top:6px;">
-          <button class="btn-add" id="mSubmitBtn" style="margin:0;flex:1;" type="submit">Saqlash</button>
+          <button class="b-sec" style="margin:0;flex:1;background:#238636;color:#fff;border:none;" id="mSubmitBtn" type="submit">Saqlash</button>
           <button class="b-sec" type="button" onclick="closeM()">Yopish</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- FOYDALANUVCHI JOYLASHUVINI O'ZGARTIRISH MODALI -->
-  <div class="modal" id="locModal">
-    <div class="m-box">
-      <div style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:10px;">Mening joylashuvimni o‘zgartirish</div>
-      <label>Shaharni tanlang yoki yozing</label>
-      <select class="sel" id="myCitySel" onchange="onMyCitySelect()">
-        <option value="Gyeongsan">Gyeongsan</option>
-        <option value="Daegu">Daegu</option>
-        <option value="Busan">Busan</option>
-        <option value="Geoje">Geoje</option>
-        <option value="Seoul">Seoul</option>
-        <option value="Incheon">Incheon</option>
-        <option value="Suwon">Suwon</option>
-        <option value="Ulsan">Ulsan</option>
-        <option value="Changwon">Changwon</option>
-      </select>
-      <div style="display:flex;gap:6px;">
-        <input class="inp" id="myCityInp" placeholder="Masalan: Gyeongsan yoki Daegu" />
-        <button class="b-sec" type="button" onclick="detectMyGps()">📍 GPS</button>
-      </div>
-      <div class="loc-hint" id="myLocHint"></div>
-      <div style="display:flex;gap:8px;margin-top:6px;">
-        <button class="btn-add" style="margin:0;flex:1;" type="button" onclick="applyMyLocation()">Joylashuvni saqlash</button>
-        <button class="b-sec" type="button" onclick="closeLocModal()">Yopish</button>
-      </div>
     </div>
   </div>
 
@@ -207,19 +196,13 @@
       { id: 4, cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish, yotoq sharoiti bor.", st: "ok" }
     ];
 
-    let savedLoc = JSON.parse(localStorage.getItem("ki_my_loc") || "null");
-    let myLat = savedLoc && typeof savedLoc.lat === "number" ? savedLoc.lat : 35.8252;
-    let myLon = savedLoc && typeof savedLoc.lon === "number" ? savedLoc.lon : 128.7415;
-    let myCityName = savedLoc && savedLoc.name ? savedLoc.name : "Gyeongsan";
-
+    let myLat = 35.8252, myLon = 128.7415;
     let posts = JSON.parse(localStorage.getItem("ki_posts") || "null") || SEED;
     let curCat = "all", curBrand = "all";
     let editingId = null;
     let currentEditImg = null;
-    let pickedLat = null, pickedLon = null;
     let modalGpsCoords = null;
     let selectedImgs = [];
-    let syncLabel = "lokal tezkor kesh";
     let isSyncing = false;
 
     const CATS = [
@@ -230,64 +213,35 @@
       { id: "jobs", n: "💼 Ishlar" }
     ];
 
-    function updateStatusBar() {
-      document.getElementById("syncStatus").textContent = `Joylashuvim: ${myCityName} • Rejim: ${syncLabel}`;
-    }
-
     function saveLocal() {
-      try {
-        localStorage.setItem("ki_posts", JSON.stringify(posts));
-      } catch (_) {}
-    }
-
-    function saveMyLoc() {
-      try {
-        localStorage.setItem("ki_my_loc", JSON.stringify({ lat: myLat, lon: myLon, name: myCityName }));
-      } catch (_) {}
+      try { localStorage.setItem("ki_posts", JSON.stringify(posts)); } catch (_) {}
     }
 
     function hasSupabase() {
       return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     }
 
-    async function syncSupabase(manual = false) {
-      if (!hasSupabase()) {
-        syncLabel = "lokal tezkor kesh";
-        updateStatusBar();
-        return;
-      }
-      if (isSyncing) return;
+    async function syncSupabase() {
+      if (!hasSupabase() || isSyncing) return;
       isSyncing = true;
-      if (manual) {
-        syncLabel = "yangilanmoqda...";
-        updateStatusBar();
-      }
-
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 3000);
-
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`, {
           signal: ctrl.signal,
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error();
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length) {
           posts = rows;
           saveLocal();
           draw();
         }
-        syncLabel = "sinxronlandi";
       } catch (_) {
-        syncLabel = "lokal kesh";
       } finally {
         clearTimeout(timer);
         isSyncing = false;
-        updateStatusBar();
       }
     }
 
@@ -321,23 +275,12 @@
         await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}`, {
           method: "DELETE",
           signal: ctrl.signal,
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
         });
       } catch (_) {
       } finally {
         clearTimeout(timer);
       }
-    }
-
-    function resetDemo() {
-      posts = [...SEED];
-      curCat = "all";
-      curBrand = "all";
-      saveLocal();
-      draw();
     }
 
     function toggleSub() {
@@ -440,78 +383,20 @@
       hint.textContent = "Manzil aniqlanmoqda...";
       navigator.geolocation.getCurrentPosition(pos => {
         modalGpsCoords = [pos.coords.latitude, pos.coords.longitude];
-        if (!addrEl.value.trim()) addrEl.value = myCityName || "Gyeongsan";
+        if (!addrEl.value.trim()) addrEl.value = "Gyeongsan";
         hint.textContent = `GPS olindi (${modalGpsCoords[0].toFixed(3)}, ${modalGpsCoords[1].toFixed(3)})`;
       }, () => {
         hint.textContent = "Ruxsat berilmadi — manzilni qo‘lda yozing.";
       });
     }
 
-    function openLocModal() {
-      pickedLat = null;
-      pickedLon = null;
-      document.getElementById("myCityInp").value = myCityName;
-      const sel = document.getElementById("myCitySel");
-      const matched = Array.from(sel.options).find(o => o.value.toLowerCase() === myCityName.toLowerCase());
-      sel.value = matched ? matched.value : "Gyeongsan";
-      document.getElementById("myLocHint").textContent = "";
-      document.getElementById("locModal").style.display = "block";
-    }
-
-    function closeLocModal() {
-      document.getElementById("locModal").style.display = "none";
-    }
-
-    function onMyCitySelect() {
-      pickedLat = null;
-      pickedLon = null;
-      const val = document.getElementById("myCitySel").value;
-      document.getElementById("myCityInp").value = val;
-      document.getElementById("myLocHint").textContent = "";
-    }
-
-    function detectMyGps() {
-      const hint = document.getElementById("myLocHint");
-      if (!navigator.geolocation) {
-        hint.textContent = "GPS mavjud emas, shahar nomini yozing.";
-        return;
-      }
-      hint.textContent = "Joylashuv aniqlanmoqda...";
-      navigator.geolocation.getCurrentPosition(pos => {
-        pickedLat = pos.coords.latitude;
-        pickedLon = pos.coords.longitude;
-        hint.textContent = `GPS aniqlandi (${pickedLat.toFixed(3)}, ${pickedLon.toFixed(3)})`;
-      }, () => {
-        hint.textContent = "GPS olinmadi — shahar nomini yozing.";
-      });
-    }
-
     function resolveCoords(addrText, explicitGps = null) {
-      if (explicitGps && Array.isArray(explicitGps)) {
-        return explicitGps;
-      }
+      if (explicitGps && Array.isArray(explicitGps)) return explicitGps;
       const low = (addrText || "").toLowerCase();
       for (const key of Object.keys(CITY_COORDS)) {
         if (low.includes(key)) return CITY_COORDS[key];
       }
       return [myLat, myLon];
-    }
-
-    function applyMyLocation() {
-      const name = (document.getElementById("myCityInp").value || "").trim() || "Gyeongsan";
-      myCityName = name;
-      if (pickedLat !== null && pickedLon !== null) {
-        myLat = pickedLat;
-        myLon = pickedLon;
-      } else {
-        const [lat, lon] = resolveCoords(name, null);
-        myLat = lat;
-        myLon = lon;
-      }
-      saveMyLoc();
-      updateStatusBar();
-      closeLocModal();
-      draw();
     }
 
     function kmDist(a1, o1, a2, o2) {
@@ -648,9 +533,8 @@
       }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">E'lon topilmadi</div>`;
     }
 
-    updateStatusBar();
     draw();
-    syncSupabase(false);
+    syncSupabase();
   </script>
 </body>
 </html>
