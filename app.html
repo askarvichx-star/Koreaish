@@ -11,7 +11,6 @@
     .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .logo { font-size: 22px; font-weight: 900; color: #e3b341; }
 
-    /* O'ng pastki burchakdagi suzuvchi + tugmasi */
     .fab-add {
       position: fixed;
       bottom: 20px;
@@ -72,19 +71,19 @@
     </div>
 
     <div class="box">
-      <input class="inp" id="q" type="text" placeholder="Qidirish (Avto, marka, ish, buyum, kitob)..." oninput="draw()" />
+      <input class="inp" id="q" type="text" placeholder="Qidirish: avtomobil, marka, ish, buyum yoki kitob..." oninput="draw()" />
       <div class="chips" id="cats"></div>
       <div class="chips" id="brands" style="margin-top:6px;"></div>
       <div class="grid2" id="autoOpt">
         <select class="sel" id="fuel" onchange="draw()">
-          <option value="">Barcha yoqilg‘i</option>
+          <option value="">Barcha yoqilg‘i turlari</option>
           <option value="Benzin">Benzin</option>
           <option value="Dizel">Dizel</option>
           <option value="LPG">LPG</option>
           <option value="Hybrid">Hybrid</option>
         </select>
         <select class="sel" id="kmMax" onchange="draw()">
-          <option value="">Barcha masofa</option>
+          <option value="">Barcha masofalar</option>
           <option value="20">20 km gacha</option>
           <option value="50">50 km gacha</option>
           <option value="150">150 km gacha</option>
@@ -95,10 +94,8 @@
     <div id="list"></div>
   </div>
 
-  <!-- O'ng pastki burchakdagi suzuvchi + tugmasi -->
   <button class="fab-add" type="button" onclick="openAddModal()">+</button>
 
-  <!-- E'LON QO'SHISH / TAHRIRLASH MODALI -->
   <div class="modal" id="m">
     <div class="m-box">
       <div id="mTitle" style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:10px;">Yangi e'lon qo‘shish</div>
@@ -112,19 +109,19 @@
         </select>
 
         <label>Sarlavha</label>
-        <input class="inp" id="title" required placeholder="Masalan: TOPIK kitobi / Kia K5 / Kir mashina" />
+        <input class="inp" id="title" required placeholder="Masalan: TOPIK kitobi, Kia K5 yoki kir yuvish mashinasi" />
 
         <label for="imgFiles" class="pick-label">🖼️ Galereyadan rasm tanlash</label>
         <input type="file" id="imgFiles" accept="image/*" multiple style="position:absolute;left:-9999px;opacity:0;" onchange="onPickFiles(event)" />
         <div class="preview-box" id="imgPreview"></div>
 
         <label>Narx yoki shart</label>
-        <input class="inp" id="price" required placeholder="Masalan: Bepul / O‘qishga beraman / 15,000 Won" />
+        <input class="inp" id="price" required placeholder="Masalan: Bepul, o‘qishga beraman yoki 15,000 Won" />
 
         <div id="fAuto">
-          <label>Marka (Hyundai, Kia, SM...)</label>
-          <input class="inp" id="brand" placeholder="Kia" />
-          <label>Mashina necha km yurgan?</label>
+          <label>Marka</label>
+          <input class="inp" id="brand" placeholder="Masalan: Kia yoki Hyundai" />
+          <label>Bosib o‘tgan masofa (km)</label>
           <input class="inp" id="autoKm" placeholder="Masalan: 110,000 km" />
           <label>Yoqilg‘i turi</label>
           <select class="sel" id="autoFuel">
@@ -146,8 +143,8 @@
         </div>
 
         <div id="fJob" style="display:none;">
-          <label>Viza / Chet ellik qabuli</label>
-          <input class="inp" id="jobVisa" placeholder="Masalan: Chet elliklar qabul qilinadi / E-9, F-4, H-2" />
+          <label>Viza / Chet elliklar uchun</label>
+          <input class="inp" id="jobVisa" placeholder="Masalan: Chet elliklar qabul qilinadi (E-9, F-4, H-2)" />
         </div>
 
         <label>Manzil (yozing yoki bir bosishda aniqlang)</label>
@@ -158,7 +155,7 @@
         <div class="loc-hint" id="locHint"></div>
 
         <label>Tafsilot va aloqa</label>
-        <textarea class="ta" id="desc" required placeholder="Qo‘shimcha ma'lumot va telefon raqam..."></textarea>
+        <textarea class="ta" id="desc" required placeholder="Holati, shartlari va bog‘lanish uchun telefon yoki Telegram..."></textarea>
 
         <div style="display:flex;gap:8px;margin-top:6px;">
           <button class="b-sec" style="margin:0;flex:1;background:#238636;color:#fff;border:none;" id="mSubmitBtn" type="submit">Saqlash</button>
@@ -190,10 +187,10 @@
     };
 
     const SEED = [
-      { id: 1, cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Holati yaxshi, tekshiruvdan o‘tgan.", st: "ok" },
-      { id: 2, cat: "used", title: "Kir yuvish mashinasi (B/U)", img: DEF_IMG, price: "120,000 Won", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Ishlaydi, olib ketish mumkin.", st: "ok" },
-      { id: 3, cat: "library", title: "Koreys tili lug‘ati va qo‘llanma", img: DEF_IMG, price: "Bepul beraman", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "O‘qiyotganlarga bepul beriladi.", st: "ok" },
-      { id: 4, cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish, yotoq sharoiti bor.", st: "ok" }
+      { id: 1, cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
+      { id: 2, cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
+      { id: 3, cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
+      { id: 4, cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
     ];
 
     let myLat = 35.8252, myLon = 128.7415;
@@ -377,16 +374,16 @@
       const hint = document.getElementById("locHint");
       const addrEl = document.getElementById("addr");
       if (!navigator.geolocation) {
-        hint.textContent = "GPS qo‘llab-quvvatlanmaydi, manzilni yozing.";
+        hint.textContent = "Joylashuv aniqlanmadi, manzilni qo‘lda kiriting.";
         return;
       }
       hint.textContent = "Manzil aniqlanmoqda...";
       navigator.geolocation.getCurrentPosition(pos => {
         modalGpsCoords = [pos.coords.latitude, pos.coords.longitude];
         if (!addrEl.value.trim()) addrEl.value = "Gyeongsan";
-        hint.textContent = `GPS olindi (${modalGpsCoords[0].toFixed(3)}, ${modalGpsCoords[1].toFixed(3)})`;
+        hint.textContent = `Koordinata olindi (${modalGpsCoords[0].toFixed(3)}, ${modalGpsCoords[1].toFixed(3)})`;
       }, () => {
-        hint.textContent = "Ruxsat berilmadi — manzilni qo‘lda yozing.";
+        hint.textContent = "Joylashuvga ruxsat berilmadi — manzilni qo‘lda yozing.";
       });
     }
 
@@ -448,7 +445,7 @@
     }
 
     function deletePost(id) {
-      if (!confirm("Ushbu e'lonni o‘chirishni xohlaysizmi?")) return;
+      if (!confirm("Ushbu e'lonni o‘chirishni tasdiqlaysizmi?")) return;
       posts = posts.filter(x => x.id !== id);
       saveLocal();
       draw();
@@ -477,7 +474,7 @@
       const bEl = document.getElementById("brands");
       if (curCat === "auto") {
         bEl.style.display = "flex";
-        bEl.innerHTML = `<button class="chip ${curBrand === "all" ? "active" : ""}" onclick="curBrand='all';draw()">Barcha marka</button>` +
+        bEl.innerHTML = `<button class="chip ${curBrand === "all" ? "active" : ""}" onclick="curBrand='all';draw()">Barcha markalar</button>` +
           brands.map(b => `<button class="chip ${curBrand === b ? "active" : ""}" onclick="curBrand='${b}';draw()">${b}</button>`).join("");
       } else {
         curBrand = "all";
@@ -530,7 +527,7 @@
             </div>
           </div>
         `;
-      }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">E'lon topilmadi</div>`;
+      }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">Mos e'lon topilmadi</div>`;
     }
 
     draw();
