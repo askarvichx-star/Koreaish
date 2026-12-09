@@ -67,13 +67,103 @@
     .yt-sec {
       display: none;
       margin-bottom: 12px;
+      position: relative;
+    }
+    .yt-search-wrap {
+      position: relative;
+      margin-bottom: 8px;
     }
     .yt-search-row {
       display: flex;
       gap: 6px;
-      margin-bottom: 8px;
+      align-items: center;
     }
-    .yt-search-row .inp { margin-bottom: 0; }
+    .yt-input-box {
+      position: relative;
+      flex: 1;
+    }
+    .yt-input-box .inp {
+      margin-bottom: 0;
+      padding-right: 34px;
+    }
+    .yt-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #8b949e;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+    }
+    .yt-suggest-list {
+      display: none;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      margin-top: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,.55);
+    }
+    .yt-suggest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #21262d;
+      cursor: pointer;
+    }
+    .yt-suggest-item:last-child { border-bottom: none; }
+    .yt-suggest-item:active { background: #1f242d; }
+    .yt-suggest-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .yt-suggest-ico {
+      color: #8b949e;
+      font-size: 13px;
+      flex-shrink: 0;
+      width: 18px;
+      text-align: center;
+    }
+    .yt-suggest-txt {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f0f6fc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .yt-suggest-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .yt-suggest-thumb {
+      width: 42px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #080b10;
+    }
+    .yt-fill-btn {
+      background: transparent;
+      border: none;
+      color: #8b949e;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
     .yt-subchips {
       display: flex;
       gap: 6px;
@@ -198,9 +288,24 @@
 
     <!-- ISHLARDAN KEYINGI YOUTUBE BO'LIMI -->
     <div class="yt-sec" id="ytSection">
-      <div class="yt-search-row">
-        <input class="inp" id="ytQuery" type="text" placeholder="Video qidirish..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchOrLoadYt();}" />
-        <button class="b-sec" type="button" style="background:#da3633;color:#fff;border:none;" onclick="searchOrLoadYt()">Qidirish</button>
+      <div class="yt-search-wrap">
+        <div class="yt-search-row">
+          <div class="yt-input-box">
+            <input
+              class="inp"
+              id="ytQuery"
+              type="text"
+              placeholder="Video, sura yoki nasheed qidirish..."
+              oninput="onYtType()"
+              onfocus="onYtType()"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();searchOrLoadYt();}"
+            />
+            <button class="yt-clear-btn" id="ytClearBtn" type="button" onclick="clearYtQuery()">✕</button>
+          </div>
+          <button class="b-sec" type="button" style="background:#da3633;color:#fff;border:none;" onclick="searchOrLoadYt()">Qidirish</button>
+        </div>
+
+        <div class="yt-suggest-list" id="ytSuggestList"></div>
       </div>
 
       <div class="yt-subchips">
@@ -313,7 +418,7 @@
       }
     })();
 
-    /* ===== YOUTUBE: BARCHA VIDEOLAR VA TAXMINIY SURA/NASHEEDLAR ===== */
+    /* ===== YOUTUBE: BARCHA VIDEOLAR, TAXMINIY SURA/NASHEED VA JONLI TAVSIYALAR ===== */
     const PIPED_BASES = [
       "https://pipedapi.kavin.rocks",
       "https://pipedapi.adminforge.de",
@@ -329,11 +434,27 @@
       { id: "2r6f9h3j7kM", title: "Surah Al-Kahf — Juma kuni tilovati", author: "Qur’on Tilovati", views: "Taxminiy • Sura", dur: "42:12" }
     ];
 
+    const WORD_BANK = [
+      "luhaidan", "luhaidan mulk", "luhaidan furqan", "luhaidan insan", "luhaidan baqarah", "luhaidan maryam",
+      "surah al-mulk", "surah ar-rahman", "surah yasin", "surah al-kahf", "surah baqarah", "surah maryam",
+      "nasheed", "arabcha nasheed", "sokin nasheed", "qur'on tilovati", "tilovat"
+    ];
+
     let allYtCache = [];
     let suggestedYtCache = SUGGESTED_FEED.slice();
-    let ytMode = "all"; // "all" | "suggested"
+    let ytMode = "all";
     let ytPlaylist = [];
     let ytCurIdx = -1;
+    let ytHistory = JSON.parse(localStorage.getItem("ki_yt_hist") || "[]");
+    let suggestTimer = null;
+    let currentSuggestions = [];
+
+    function saveYtHistory(term) {
+      const clean = (term || "").trim();
+      if (!clean || clean.length < 2) return;
+      ytHistory = [clean, ...ytHistory.filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 12);
+      try { localStorage.setItem("ki_yt_hist", JSON.stringify(ytHistory)); } catch (_) {}
+    }
 
     function isSuraOrNasheed(item) {
       const txt = `${item.title || ""} ${item.author || ""} ${item.uploaderName || ""}`.toLowerCase();
@@ -375,6 +496,166 @@
       });
       navigator.mediaSession.setActionHandler("previoustrack", () => prevYtTrack());
       navigator.mediaSession.setActionHandler("nexttrack", () => nextYtTrack());
+    }
+
+    function buildLocalSuggestions(typed) {
+      const q = (typed || "").trim().toLowerCase();
+      const poolVideos = [...suggestedYtCache, ...allYtCache];
+      const results = [];
+      const seen = new Set();
+
+      const pushSug = (label, vid = "", thumb = "", isHist = false) => {
+        const cleanLabel = (label || "").trim();
+        if (!cleanLabel) return;
+        const key = cleanLabel.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        results.push({ label: cleanLabel, vid, thumb, isHist });
+      };
+
+      if (!q) {
+        ytHistory.slice(0, 4).forEach(h => pushSug(h, "", "", true));
+        suggestedYtCache.slice(0, 6).forEach(v => {
+          const vid = v.id || extractYtId(v.url || "") || "";
+          const thumb = v.thumb || v.thumbnail || (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : "");
+          pushSug(v.title, vid, thumb, false);
+        });
+        return results.slice(0, 8);
+      }
+
+      ytHistory.forEach(h => {
+        if (h.toLowerCase().includes(q)) pushSug(h, "", "", true);
+      });
+
+      poolVideos.forEach(v => {
+        const title = v.title || "";
+        const author = v.author || v.uploaderName || "";
+        if (title.toLowerCase().includes(q) || author.toLowerCase().includes(q)) {
+          const vid = v.id || extractYtId(v.url || "") || "";
+          const thumb = v.thumb || v.thumbnail || (vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : "");
+          pushSug(title, vid, thumb, false);
+        }
+      });
+
+      WORD_BANK.forEach(w => {
+        if (w.toLowerCase().includes(q)) pushSug(w, "", "", false);
+      });
+
+      if (results.length < 5) {
+        pushSug(typed.trim(), "", "", false);
+        pushSug(`${typed.trim()} surah`, "", "", false);
+        pushSug(`${typed.trim()} nasheed`, "", "", false);
+      }
+
+      return results.slice(0, 8);
+    }
+
+    function renderSuggestions(list) {
+      currentSuggestions = list || [];
+      const box = document.getElementById("ytSuggestList");
+      if (!currentSuggestions.length) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+
+      box.innerHTML = currentSuggestions.map((s, idx) => {
+        const ico = s.isHist ? "🕒" : "🔍";
+        const thumbHtml = s.thumb ? `<img class="yt-suggest-thumb" src="${s.thumb}" alt="" loading="lazy" />` : "";
+        return `
+          <div class="yt-suggest-item" onclick="selectSuggestion(${idx})">
+            <div class="yt-suggest-left">
+              <span class="yt-suggest-ico">${ico}</span>
+              <span class="yt-suggest-txt">${s.label.replace(/</g, "&lt;")}</span>
+            </div>
+            <div class="yt-suggest-right">
+              ${thumbHtml}
+              <button class="yt-fill-btn" type="button" title="So‘zni qo‘yish" onclick="event.stopPropagation();fillSuggestion(${idx})">↖</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      box.style.display = "block";
+    }
+
+    function hideSuggestions() {
+      const box = document.getElementById("ytSuggestList");
+      if (box) box.style.display = "none";
+    }
+
+    function fillSuggestion(idx) {
+      const s = currentSuggestions[idx];
+      if (!s) return;
+      const inp = document.getElementById("ytQuery");
+      inp.value = s.label;
+      inp.focus();
+      onYtType();
+    }
+
+    async function selectSuggestion(idx) {
+      const s = currentSuggestions[idx];
+      if (!s) return;
+      const inp = document.getElementById("ytQuery");
+      inp.value = s.label;
+      document.getElementById("ytClearBtn").style.display = "block";
+      hideSuggestions();
+      saveYtHistory(s.label);
+
+      if (s.vid) {
+        ytPlaylist = [{ vid: s.vid, title: s.label, author: "Koreaish", thumb: s.thumb || `https://i.ytimg.com/vi/${s.vid}/hqdefault.jpg` }];
+        ytCurIdx = 0;
+        await playYtVideo(s.vid, s.label, "Koreaish", s.thumb || `https://i.ytimg.com/vi/${s.vid}/hqdefault.jpg`);
+      } else {
+        await searchOrLoadYt();
+      }
+    }
+
+    function clearYtQuery() {
+      const inp = document.getElementById("ytQuery");
+      inp.value = "";
+      document.getElementById("ytClearBtn").style.display = "none";
+      renderSuggestions(buildLocalSuggestions(""));
+      loadPopularYt();
+    }
+
+    function onYtType() {
+      const q = document.getElementById("ytQuery").value;
+      document.getElementById("ytClearBtn").style.display = q.trim() ? "block" : "none";
+      renderSuggestions(buildLocalSuggestions(q));
+
+      if (suggestTimer) clearTimeout(suggestTimer);
+      const clean = q.trim();
+      if (clean.length < 2) return;
+
+      suggestTimer = setTimeout(async () => {
+        for (const base of PIPED_BASES) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 3000);
+          try {
+            const r = await fetch(`${base}/opensearch/suggestions?query=${encodeURIComponent(clean)}`, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!r.ok) continue;
+            const d = await r.json();
+            const apiSug = Array.isArray(d) && Array.isArray(d[1]) ? d[1] : [];
+            if (apiSug.length) {
+              const merged = buildLocalSuggestions(clean);
+              const existingKeys = new Set(merged.map(x => x.label.toLowerCase()));
+              apiSug.slice(0, 6).forEach(txt => {
+                if (typeof txt === "string" && !existingKeys.has(txt.toLowerCase())) {
+                  merged.push({ label: txt, vid: "", thumb: "", isHist: false });
+                  existingKeys.add(txt.toLowerCase());
+                }
+              });
+              if (document.getElementById("ytQuery").value.trim().toLowerCase() === clean.toLowerCase()) {
+                renderSuggestions(merged.slice(0, 8));
+              }
+              return;
+            }
+          } catch (_) {
+            clearTimeout(timer);
+          }
+        }
+      }, 220);
     }
 
     function setYtMode(mode) {
@@ -456,10 +737,13 @@
 
     async function searchOrLoadYt() {
       const q = document.getElementById("ytQuery").value.trim();
+      hideSuggestions();
       if (!q) {
         await loadPopularYt();
         return;
       }
+
+      saveYtHistory(q);
 
       const directId = extractYtId(q);
       if (directId) {
@@ -493,6 +777,7 @@
 
     function playYtByIndex(idx) {
       if (!ytPlaylist.length) return;
+      hideSuggestions();
       ytCurIdx = ((idx % ytPlaylist.length) + ytPlaylist.length) % ytPlaylist.length;
       const tr = ytPlaylist[ytCurIdx];
       playYtVideo(tr.vid, tr.title, tr.author, tr.thumb);
@@ -937,6 +1222,12 @@
         `;
       }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">Mos e'lon topilmadi</div>`;
     }
+
+    document.addEventListener("click", ev => {
+      if (!ev.target.closest(".yt-search-wrap")) {
+        hideSuggestions();
+      }
+    });
 
     draw();
     syncSupabase();
