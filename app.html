@@ -63,13 +63,14 @@
     .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #30363d; }
     .loc-hint { font-size: 11px; color: #3fb950; margin-bottom: 8px; min-height: 14px; }
 
-    /* Eng oxiridagi yangi YouTube bo'limi */
+    /* YouTube bo'limi */
     .yt-sec {
+      display: none;
       background: #161b22;
       border: 1px solid #30363d;
       border-radius: 14px;
       padding: 12px;
-      margin-top: 16px;
+      margin-bottom: 12px;
     }
     .yt-sec-title {
       font-size: 15px;
@@ -79,6 +80,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .yt-search-row {
       display: flex;
@@ -183,9 +186,7 @@
       </div>
     </div>
 
-    <div id="list"></div>
-
-    <!-- ENG OXIRIDAGI YANGI YOUTUBE BO'LIMI -->
+    <!-- ISHLARDAN KEYINGI YOUTUBE BO'LIMI -->
     <div class="yt-sec" id="ytSection">
       <div class="yt-sec-title">
         <span>▶ YouTube</span>
@@ -203,11 +204,13 @@
         <video id="ytVideo" controls playsinline></video>
         <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
         <div class="yt-bar">
-          <div class="yt-now" id="ytNow">Video tanlang yoki qidiring</div>
+          <div class="yt-now" id="ytNow">Video qidiring yoki tanlang</div>
           <button class="b-sec" type="button" onclick="togglePlayYt()">⏯</button>
         </div>
       </div>
     </div>
+
+    <div id="list"></div>
   </div>
 
   <button class="fab-add" type="button" onclick="openAddModal()">+</button>
@@ -286,7 +289,21 @@
     const SUPABASE_ANON_KEY = "";
     const SUPABASE_TABLE = "posts";
 
-    /* ===== ENG OXIRIDAGI YOUTUBE BO'LIMI LOGIKASI ===== */
+    /* Har bir foydalanuvchi uchun unikal ID (faqat o'z e'lonini tahrirlash/o'chirish uchun) */
+    const MY_UID = (() => {
+      try {
+        let uid = localStorage.getItem("ki_uid");
+        if (!uid) {
+          uid = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem("ki_uid", uid);
+        }
+        return uid;
+      } catch (_) {
+        return "u_default";
+      }
+    })();
+
+    /* ===== YOUTUBE BO'LIMI LOGIKASI ===== */
     const PIPED_BASES = [
       "https://pipedapi.kavin.rocks",
       "https://pipedapi.adminforge.de",
@@ -446,10 +463,10 @@
     };
 
     const SEED = [
-      { id: 1, cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
-      { id: 2, cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
-      { id: 3, cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
-      { id: 4, cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
+      { id: 1, ownerId: "system", cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
+      { id: 2, ownerId: "system", cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
+      { id: 3, ownerId: "system", cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
+      { id: 4, ownerId: "system", cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
     ];
 
     let myLat = 35.8252, myLon = 128.7415;
@@ -461,13 +478,19 @@
     let selectedImgs = [];
     let isSyncing = false;
 
+    /* Ishlardan keyin darhol YouTube bo'limi */
     const CATS = [
       { id: "all", n: "Barchasi" },
       { id: "auto", n: "🚗 Avto" },
       { id: "used", n: "📦 Buyumlar" },
       { id: "library", n: "📚 Kutubxona" },
-      { id: "jobs", n: "💼 Ishlar" }
+      { id: "jobs", n: "💼 Ishlar" },
+      { id: "youtube", n: "▶ YouTube" }
     ];
+
+    function canManage(post) {
+      return Boolean(post && post.ownerId && post.ownerId === MY_UID);
+    }
 
     function saveLocal() {
       try { localStorage.setItem("ki_posts", JSON.stringify(posts)); } catch (_) {}
@@ -528,7 +551,7 @@
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 3000);
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}`, {
+        await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}&ownerId=eq.${encodeURIComponent(MY_UID)}`, {
           method: "DELETE",
           signal: ctrl.signal,
           headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
@@ -603,7 +626,7 @@
 
     function openEditModal(id) {
       const p = posts.find(x => x.id === id);
-      if (!p) return;
+      if (!p || !canManage(p)) return;
       editingId = p.id;
       resetPostForm();
       document.getElementById("mTitle").textContent = "E'lonni tahrirlash";
@@ -666,6 +689,7 @@
       const cat = document.getElementById("cat").value;
       const addr = document.getElementById("addr").value.trim();
       const existing = editingId ? posts.find(x => x.id === editingId) : null;
+      if (existing && !canManage(existing)) return;
       const [lat, lon] = resolveCoords(addr, modalGpsCoords || (existing && existing.addr === addr ? [existing.lat, existing.lon] : null));
 
       const isAuto = cat === "auto";
@@ -675,6 +699,7 @@
 
       const itemData = {
         id: editingId || Date.now(),
+        ownerId: existing ? existing.ownerId : MY_UID,
         cat,
         brand: isAuto ? (document.getElementById("brand").value.trim() || "Boshqa") : "",
         title: document.getElementById("title").value.trim(),
@@ -704,6 +729,8 @@
     }
 
     function deletePost(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p || !canManage(p)) return;
       if (!confirm("Ushbu e'lonni o‘chirishni tasdiqlaysizmi?")) return;
       posts = posts.filter(x => x.id !== id);
       saveLocal();
@@ -713,7 +740,7 @@
 
     function cycleSt(id) {
       const p = posts.find(x => x.id === id);
-      if (!p) return;
+      if (!p || !canManage(p)) return;
       p.st = p.st === "ok" ? "neg" : p.st === "neg" ? "sold" : "ok";
       saveLocal();
       draw();
@@ -721,6 +748,10 @@
     }
 
     function draw() {
+      const isYtTab = curCat === "youtube";
+      document.getElementById("ytSection").style.display = isYtTab ? "block" : "none";
+      document.getElementById("list").style.display = isYtTab ? "none" : "block";
+
       const q = document.getElementById("q").value.trim().toLowerCase();
       const fuel = document.getElementById("fuel").value;
       const kmMax = document.getElementById("kmMax").value;
@@ -741,6 +772,7 @@
       }
 
       document.getElementById("autoOpt").style.display = curCat === "auto" ? "grid" : "none";
+      if (isYtTab) return;
 
       const items = posts.filter(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
@@ -761,6 +793,11 @@
         const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
           ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
           : "";
+        const ownerBtns = canManage(p) ? `
+          <button class="b-sec" type="button" onclick="cycleSt(${p.id})">Holat</button>
+          <button class="b-sec" type="button" onclick="openEditModal(${p.id})">✏️ Tahrirlash</button>
+          <button class="b-del" type="button" onclick="deletePost(${p.id})">🗑️ O‘chirish</button>
+        ` : "";
         return `
           <div class="card">
             <img src="${p.img || DEF_IMG}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
@@ -779,9 +816,7 @@
               </div>
               <div class="act">
                 <a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener">Bog‘lanish</a>
-                <button class="b-sec" type="button" onclick="cycleSt(${p.id})">Holat</button>
-                <button class="b-sec" type="button" onclick="openEditModal(${p.id})">✏️ Tahrirlash</button>
-                <button class="b-del" type="button" onclick="deletePost(${p.id})">🗑️ O‘chirish</button>
+                ${ownerBtns}
               </div>
             </div>
           </div>
