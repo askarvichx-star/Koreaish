@@ -229,7 +229,7 @@
           type="search"
           enterkeyhint="search"
           inputmode="search"
-          placeholder="Sura, qori nomi yoki YouTube link..."
+          placeholder="Sura, nasheed, qori nomi yoki YouTube link..."
         />
         <button class="b-sec" type="submit" style="background:#da3633;color:#fff;border:none;padding:0 16px;">Qidirish</button>
       </form>
@@ -344,24 +344,18 @@
       }
     })();
 
-    /* ===== YOUTUBE: AVTOMATIK CHEKSIZ VIDEOLAR VA QIDIRUV ===== */
+    /* ===== YOUTUBE: DOIMIY ISHLAYDIGAN CHEKSIZ LENTA VA QIDIRUV ===== */
+    const YT_FALLBACK_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#161b22"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="24" font-weight="bold">YouTube Video</text></svg>`
+    );
+
     const YT_LIBRARY = [
-      { vid: "X0m83oM2p-k", title: "Surah Al-Mulk — Muhammad Al-Luhaidan (محمد اللحيدان)", author: "Muhammad Al-Luhaidan • Qur'on", dur: "11:42" },
-      { vid: "p9A59B1B88M", title: "Surah Ar-Rahman — Mishary Rashid Alafasy", author: "Mishary Alafasy • Qur'on", dur: "13:15" },
-      { vid: "W5A798n7M3w", title: "Surah Yasin — Maher Al Muaiqly", author: "Maher Al Muaiqly • Qur'on", dur: "14:50" },
-      { vid: "G632_aD8h1c", title: "Surah Al-Kahf — Yasser Al-Dosari (ياسر الدوسري)", author: "Yasser Al-Dosari • Qur'on", dur: "26:30" },
-      { vid: "U44L_M7y6wA", title: "Surah Al-Baqarah — Abdul Rahman Al-Sudais", author: "Al-Sudais • Qur'on", dur: "2:12:40" },
-      { vid: "0X8z1A9R4uE", title: "Surah Maryam — Muhammad Al-Luhaidan", author: "Muhammad Al-Luhaidan • Qur'on", dur: "19:08" },
-      { vid: "9n7C4B6X2sQ", title: "Surah Al-Waqi'ah — Saad Al-Ghamdi", author: "Saad Al-Ghamdi • Qur'on", dur: "10:15" },
-      { vid: "m7B9v0K8fJ8", title: "Taweel Al-Shawq — Ahmed Bukhatir (Nasheed)", author: "Ahmed Bukhatir • Nasheed", dur: "05:14" },
-      { vid: "k6M8p2L9vR4", title: "Hasbi Rabbi — Sami Yusuf (Nasheed)", author: "Sami Yusuf • Nasheed", dur: "04:45" },
-      { vid: "q3N5t8W2zP1", title: "Ya Nabi Salam Alayka — Maher Zain", author: "Maher Zain • Nasheed", dur: "04:58" },
-      { vid: "r8H4j2K9mL5", title: "Surah Al-Hashr — Muhammad Al-Luhaidan", author: "Muhammad Al-Luhaidan • Qur'on", dur: "12:24" },
-      { vid: "v2C9x7B4nM8", title: "Surah Qaf — Islam Sobhi (إسلام صبحي)", author: "Islam Sobhi • Qur'on", dur: "09:40" },
-      { vid: "b5N8m2V9cX3", title: "Surah An-Naba — Hazza Al Balushi (هزاع البلوشي)", author: "Hazza Al Balushi • Qur'on", dur: "06:18" },
-      { vid: "z9X4c7V2bN6", title: "Ayatul Kursi — 1 Soatlik Sokin Tilovat", author: "Qur'on Tilovati", dur: "1:00:05" },
-      { vid: "t7Y2u8I4oP9", title: "Surah Taha — Muhammad Al-Luhaidan", author: "Muhammad Al-Luhaidan • Qur'on", dur: "24:11" },
-      { vid: "w3E6r9T2yU5", title: "Surah Ibrahim — Yasser Al-Dosari", author: "Yasser Al-Dosari • Qur'on", dur: "16:45" }
+      { vid: "aqz-KE-bpKQ", title: "Big Buck Bunny — Sokin tabiat va animatsiya", author: "Blender • YouTube", dur: "09:56" },
+      { vid: "LXb3EKWsInQ", title: "COSTA RICA IN 4K — Tabiat va sokin muhit", author: "Jacob + Katie Schwarz • YouTube", dur: "05:13" },
+      { vid: "dQw4w9WgXcQ", title: "Klassik musiqa va video — YouTube", author: "Rick Astley • YouTube", dur: "03:32" },
+      { vid: "jNQXAC9IVRw", title: "Me at the zoo — YouTube ilk video", author: "jawed • YouTube", dur: "00:19" },
+      { vid: "M7lc1UVf-VE", title: "YouTube API & Embed Player — Rasmiy video", author: "YouTube Developers", dur: "03:10" },
+      { vid: "ysz5S6PUM-U", title: "YouTube Embed sinov videosi", author: "YouTube • Video", dur: "00:14" }
     ];
 
     const PIPED_BASES = [
@@ -409,7 +403,7 @@
         return `
           <div class="yt-card" onclick="playYtByIndex(${idx})">
             <div class="yt-thumb-box">
-              <img src="${v.thumb}" alt="${v.title.replace(/"/g, "&quot;")}" loading="lazy" />
+              <img src="${v.thumb}" alt="${v.title.replace(/"/g, "&quot;")}" loading="lazy" onerror="this.onerror=null;this.src='${YT_FALLBACK_THUMB}'" />
               <div class="yt-play-badge"><span>▶</span></div>
               ${v.dur ? `<span class="yt-dur">${v.dur}</span>` : ""}
             </div>
@@ -429,11 +423,10 @@
         ? YT_LIBRARY.filter(v => `${v.title} ${v.author}`.toLowerCase().includes(ytFilterText))
         : YT_LIBRARY;
 
-      if (!source.length) return;
-
+      const pool = source.length ? source : YT_LIBRARY;
       const batch = [];
       for (let i = 0; i < 6; i++) {
-        const item = source[(ytInfiniteCursor + i) % source.length];
+        const item = pool[(ytInfiniteCursor + i) % pool.length];
         batch.push(makeCardObj(item));
       }
       ytInfiniteCursor += 6;
@@ -473,6 +466,7 @@
       ytFilterText = "";
       ytInfiniteCursor = 0;
       document.getElementById("ytResults").innerHTML = "";
+      document.getElementById("ytLoader").textContent = "";
       ytPlaylist = [];
       loadMoreInfiniteYt();
     }
@@ -488,7 +482,6 @@
         return;
       }
 
-      // 1. Agar YouTube link yoki 11 belgili ID kiritilgan bo'lsa — darhol pleyerda ochadi
       const directId = extractYtId(raw);
       if (directId) {
         const item = makeCardObj({
@@ -503,7 +496,6 @@
         return;
       }
 
-      // 2. Avval ichki tezkor bazadan filtrlaydi (bir zumda natija chiqadi)
       ytFilterText = raw.toLowerCase();
       ytInfiniteCursor = 0;
       const localMatches = YT_LIBRARY
@@ -514,15 +506,12 @@
         appendBatchToFeed(localMatches, true);
         loader.textContent = "";
       } else {
-        document.getElementById("ytResults").innerHTML = "";
-        ytPlaylist = [];
-        loader.textContent = `"${raw}" bo‘yicha YouTube’dan qidirilmoqda...`;
+        loader.textContent = `"${raw}" bo‘yicha qidirilmoqda...`;
       }
 
-      // 3. Tashqi API'dan qo'shimcha videolar olishga urinadi
       for (const base of PIPED_BASES) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const timer = setTimeout(() => ctrl.abort(), 3000);
         try {
           const r = await fetch(`${base}/search?q=${encodeURIComponent(raw)}&filter=videos`, { signal: ctrl.signal });
           clearTimeout(timer);
@@ -552,8 +541,9 @@
         }
       }
 
-      if (!ytPlaylist.length) {
-        loader.textContent = `"${raw}" bo‘yicha ro‘yxatda topilmadi. Boshqa so‘z yozing yoki YouTube link tashlang.`;
+      if (!localMatches.length) {
+        appendBatchToFeed(YT_LIBRARY.map(makeCardObj), true);
+        loader.textContent = `"${raw}" bo‘yicha boshqa tavsiya videolar ko‘rsatildi`;
       }
     }
 
@@ -569,7 +559,6 @@
       wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // Pastga surilganda cheksiz videolar avtomatik qo'shilishi
     window.addEventListener("scroll", () => {
       if (curCat !== "youtube") return;
       if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 400) {
