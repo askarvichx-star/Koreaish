@@ -8,8 +8,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 90px; }
     .wrap { max-width: 680px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .logo { font-size: 22px; font-weight: 900; color: #e3b341; }
+    .auth-btn { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .auth-btn.ok { border-color: #2ea043; color: #3fb950; }
 
     .fab-add {
       position: fixed;
@@ -53,6 +55,8 @@
     .meta { font-size: 12px; color: #8b949e; line-height: 1.5; margin-bottom: 10px; }
     .act { display: flex; gap: 6px; flex-wrap: wrap; }
     .b-blue { flex: 1; background: #1f6feb; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 90px; }
+    .b-call { flex: 1; background: #238636; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 95px; }
+    .b-lock { flex: 1; background: rgba(227,179,65,.14); color: #e3b341; border: 1px solid rgba(227,179,65,.35); text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 140px; }
     .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .b-del { background: rgba(248,81,73,.14); color: #ff7b72; border: 1px solid rgba(248,81,73,.35); padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 99; padding: 14px; overflow-y: auto; }
@@ -263,6 +267,7 @@
   <div class="wrap">
     <div class="top">
       <div class="logo">Koreaish</div>
+      <button class="auth-btn" id="authBtn" type="button" onclick="openAuthModal()">👤 Ro‘yxatdan o‘tish</button>
     </div>
 
     <div class="box">
@@ -331,6 +336,27 @@
 
   <button class="fab-add" id="fabAdd" type="button" onclick="openAddModal()">+</button>
 
+  <!-- RO'YXATDAN O'TISH MODALI -->
+  <div class="modal" id="authModal">
+    <div class="m-box">
+      <div style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:6px;">Telefon raqam orqali ro‘yxatdan o‘tish</div>
+      <div style="font-size:12px;color:#8b949e;margin-bottom:12px;">E’lon egalari bilan bog‘lanish tugmalarini ko‘rish va e’lon joylash uchun raqamingizni kiriting.</div>
+      <form onsubmit="saveUser(event)">
+        <label>Ismingiz</label>
+        <input class="inp" id="uName" required placeholder="Masalan: Azizbek" />
+
+        <label>Telefon raqamingiz</label>
+        <input class="inp" id="uPhone" type="tel" required placeholder="Masalan: +82 10-1234-5678 yoki 01012345678" />
+
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button class="b-sec" style="margin:0;flex:1;background:#238636;color:#fff;border:none;" type="submit">Saqlash</button>
+          <button class="b-sec" type="button" onclick="closeAuthModal()">Yopish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- E'LON QO'SHISH / TAHRIRLASH MODALI -->
   <div class="modal" id="m">
     <div class="m-box">
       <div id="mTitle" style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:10px;">Yangi e'lon qo‘shish</div>
@@ -352,6 +378,9 @@
 
         <label>Narx yoki shart</label>
         <input class="inp" id="price" required placeholder="Masalan: Bepul, o‘qishga beraman yoki 15,000 Won" />
+
+        <label>Aloqa telefon raqami</label>
+        <input class="inp" id="contactPhone" type="tel" required placeholder="Masalan: +82 10-1234-5678" />
 
         <div id="fAuto">
           <label>Marka</label>
@@ -390,7 +419,7 @@
         <div class="loc-hint" id="locHint"></div>
 
         <label>Tafsilot va aloqa</label>
-        <textarea class="ta" id="desc" required placeholder="Holati, shartlari va bog‘lanish uchun telefon yoki Telegram..."></textarea>
+        <textarea class="ta" id="desc" required placeholder="Holati, shartlari va bog‘lanish uchun qo‘shimcha ma'lumot..."></textarea>
 
         <div style="display:flex;gap:8px;margin-top:6px;">
           <button class="b-sec" style="margin:0;flex:1;background:#238636;color:#fff;border:none;" id="mSubmitBtn" type="submit">Saqlash</button>
@@ -417,6 +446,56 @@
         return "u_default";
       }
     })();
+
+    let curUser = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("ki_user") || "null");
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    function isRegistered() {
+      return Boolean(curUser && normalizePhone(curUser.phone).length >= 7);
+    }
+
+    function normalizePhone(raw) {
+      return (raw || "").replace(/[^\d+]/g, "").trim();
+    }
+
+    function updateAuthBtn() {
+      const btn = document.getElementById("authBtn");
+      if (!btn) return;
+      if (isRegistered()) {
+        btn.classList.add("ok");
+        btn.textContent = `📞 ${curUser.phone}`;
+      } else {
+        btn.classList.remove("ok");
+        btn.textContent = "👤 Ro‘yxatdan o‘tish";
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("uName").value = (curUser && curUser.name) || "";
+      document.getElementById("uPhone").value = (curUser && curUser.phone) || "";
+      document.getElementById("authModal").style.display = "block";
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").style.display = "none";
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      const name = document.getElementById("uName").value.trim();
+      const phone = normalizePhone(document.getElementById("uPhone").value);
+      if (!phone || phone.length < 7) return;
+      curUser = { name, phone };
+      try { localStorage.setItem("ki_user", JSON.stringify(curUser)); } catch (_) {}
+      updateAuthBtn();
+      closeAuthModal();
+      draw();
+    }
 
     /* ===== YOUTUBE: BARCHA VIDEOLAR, TAXMINIY SURA/NASHEED VA JONLI TAVSIYALAR ===== */
     const PIPED_BASES = [
@@ -857,10 +936,10 @@
     };
 
     const SEED = [
-      { id: 1, ownerId: "system", cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
-      { id: 2, ownerId: "system", cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
-      { id: 3, ownerId: "system", cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
-      { id: 4, ownerId: "system", cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
+      { id: 1, ownerId: "system", cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", phone: "+821000000000", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
+      { id: 2, ownerId: "system", cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", phone: "+821000000000", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
+      { id: 3, ownerId: "system", cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", phone: "+821000000000", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
+      { id: 4, ownerId: "system", cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", phone: "+821000000000", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
     ];
 
     let myLat = 35.8252, myLon = 128.7415;
@@ -1006,11 +1085,18 @@
       document.getElementById("imgFiles").value = "";
       document.getElementById("imgPreview").innerHTML = "";
       document.getElementById("locHint").textContent = "";
+      if (curUser && curUser.phone) {
+        document.getElementById("contactPhone").value = curUser.phone;
+      }
       toggleSub();
     }
 
     function openAddModal() {
       if (curCat === "youtube") return;
+      if (!isRegistered()) {
+        openAuthModal();
+        return;
+      }
       editingId = null;
       resetPostForm();
       document.getElementById("mTitle").textContent = "Yangi e'lon qo‘shish";
@@ -1029,6 +1115,7 @@
       toggleSub();
       document.getElementById("title").value = p.title || "";
       document.getElementById("price").value = p.price || "";
+      document.getElementById("contactPhone").value = p.phone || (curUser && curUser.phone) || "";
       document.getElementById("brand").value = p.brand || "";
       document.getElementById("autoKm").value = p.autoKm || "";
       document.getElementById("autoFuel").value = p.fuel || "";
@@ -1082,6 +1169,7 @@
       e.preventDefault();
       const cat = document.getElementById("cat").value;
       const addr = document.getElementById("addr").value.trim();
+      const phone = normalizePhone(document.getElementById("contactPhone").value) || (curUser && curUser.phone) || "";
       const existing = editingId ? posts.find(x => x.id === editingId) : null;
       if (existing && !canManage(existing)) return;
       const [lat, lon] = resolveCoords(addr, modalGpsCoords || (existing && existing.addr === addr ? [existing.lat, existing.lon] : null));
@@ -1099,6 +1187,7 @@
         title: document.getElementById("title").value.trim(),
         img: finalImg,
         price: document.getElementById("price").value.trim(),
+        phone,
         autoKm: isAuto ? document.getElementById("autoKm").value.trim() : "",
         fuel: isAuto ? document.getElementById("autoFuel").value : "",
         libType: isLib ? document.getElementById("libType").value : "",
@@ -1150,6 +1239,7 @@
       const q = document.getElementById("q").value.trim().toLowerCase();
       const fuel = document.getElementById("fuel").value;
       const kmMax = document.getElementById("kmMax").value;
+      const registered = isRegistered();
 
       document.getElementById("cats").innerHTML = CATS.map(c =>
         `<button class="chip ${curCat === c.id ? "active" : ""}" onclick="curCat='${c.id}';curBrand='all';draw()">${c.n}</button>`
@@ -1192,6 +1282,13 @@
         const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
           ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
           : "";
+        const cleanPhone = normalizePhone(p.phone || "");
+        const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
+        const contactBtns = !registered
+          ? `<button class="b-lock" type="button" onclick="openAuthModal()">🔒 Bog‘lanish uchun ro‘yxatdan o‘ting</button>`
+          : (cleanPhone
+              ? `<a class="b-call" href="tel:${cleanPhone}">📞 Qo‘ng‘iroq</a><a class="b-blue" href="sms:${cleanPhone}">💬 SMS</a>`
+              : `<a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener">Bog‘lanish</a>`);
         const ownerBtns = canManage(p) ? `
           <button class="b-sec" type="button" onclick="cycleSt(${p.id})">Holat</button>
           <button class="b-sec" type="button" onclick="openEditModal(${p.id})">✏️ Tahrirlash</button>
@@ -1208,13 +1305,14 @@
               <div class="pr">${p.price}</div>
               <div class="meta">
                 📍 ${p.addr} • <b>${d} km</b><br/>
+                ${phoneLine}
                 ${autoLine}
                 ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
                 ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
                 📝 ${p.desc}
               </div>
               <div class="act">
-                <a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener">Bog‘lanish</a>
+                ${contactBtns}
                 ${ownerBtns}
               </div>
             </div>
@@ -1229,6 +1327,7 @@
       }
     });
 
+    updateAuthBtn();
     draw();
     syncSupabase();
   </script>
