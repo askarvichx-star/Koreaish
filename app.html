@@ -277,7 +277,7 @@
     const SUPABASE_URL = "https://lzxczttrxpgfjddslcia.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_MpCE3TUuzBsgBS0Z_tY4LA_1itl4u87";
     const SUPABASE_TABLE = "posts";
-    const YOUTUBE_PAGE_URL = "bot-infinite-videos.html";
+    const YOUTUBE_PAGE_URL = "bot-infinite-videos.html?cat=all&only=all";
     const AUTO_SYNC_MS = 8000;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -410,7 +410,6 @@
       if (el) el.textContent = msg;
     }
 
-    // Faqat shu postni joylagan muallif tahrirlashi, holatini o'zgartirishi va o'chirishi mumkin
     function canManage(post) {
       return Boolean(
         post &&
@@ -622,7 +621,6 @@
       const cleanPhone = normalizePhone(p.phone || "");
       const isAuthor = canManage(p);
 
-      // Faqat e'lon joylovchi (muallif) o'zi joylagan post ichiga kirganda 3 nuqta (⋮) chiqadi
       const ownerDotsHtml = isAuthor ? `
         <button class="dots-btn" type="button" aria-label="Post amallari" onclick="toggleDotsMenu(event)">⋮</button>
         <div class="dots-menu" id="dotsMenu" onclick="event.stopPropagation()">
