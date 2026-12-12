@@ -2,17 +2,20 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Koreaish</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 90px; }
-    .wrap { max-width: 680px; margin: 0 auto; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 92px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
 
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .logo { font-size: 22px; font-weight: 900; color: #e3b341; }
     .auth-btn { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .auth-btn.ok { border-color: #2ea043; color: #3fb950; }
+
+    .sync-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
     .fab-add {
       position: fixed;
@@ -41,14 +44,15 @@
     .inp:focus, .sel:focus, .ta:focus { border-color: #388bfd; }
     .ta { min-height: 68px; resize: vertical; }
 
-    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
     .chip { background: #0d1117; color: #8b949e; border: 1px solid #30363d; border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .chip.active { background: #1f6feb; color: #fff; border-color: #388bfd; }
     .chip.yt-link { background: rgba(218,54,51,.15); color: #ff7b72; border-color: rgba(218,54,51,.4); }
 
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
-    .card img { width: 100%; height: 185px; object-fit: cover; display: block; background: #080b10; }
+    .card img { width: 100%; height: 190px; object-fit: cover; display: block; background: #080b10; }
     .card-b { padding: 12px; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
     .t { font-size: 15px; font-weight: 800; }
@@ -82,6 +86,11 @@
     <div class="top">
       <div class="logo">Koreaish</div>
       <button class="auth-btn" id="authBtn" type="button" onclick="openAuthModal()">👤 Ro‘yxatdan o‘tish</button>
+    </div>
+
+    <div class="sync-bar">
+      <span id="syncStatus">Mahalliy rejim</span>
+      <button class="b-sec" style="padding:4px 9px;font-size:11px;" type="button" onclick="syncSupabase(true)">↻ Yangilash</button>
     </div>
 
     <div class="box">
@@ -160,7 +169,7 @@
           <label>Marka</label>
           <input class="inp" id="brand" placeholder="Masalan: Kia yoki Hyundai" />
           <label>Bosib o‘tgan masofa (km)</label>
-          <input class="inp" id="autoKm" placeholder="Masalan: 110,000 km" />
+          <input class="inp" id="autoKm" placeholder="Masalan: 112,000 km" />
           <label>Yoqilg‘i turi</label>
           <select class="sel" id="autoFuel">
             <option value="">Tanlanmagan</option>
@@ -204,9 +213,19 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    // =========================================================
+    // 1. SUPABASE SOZLAMALARI (O'z Project URL va anon key'ingizni kiriting)
+    // =========================================================
+    const SUPABASE_URL = "";       // Masalan: "https://xyzcompany.supabase.co"
+    const SUPABASE_ANON_KEY = "";  // Masalan: "eyJhbGciOi..."
     const SUPABASE_TABLE = "posts";
+    const YOUTUBE_PAGE_URL = "bot-infinite-videos.html"; // yoki "youtube.html"
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
     const MY_UID = (() => {
       try {
@@ -312,6 +331,11 @@
       { id: "youtube", n: "▶ YouTube" }
     ];
 
+    function setSyncStatus(msg) {
+      const el = document.getElementById("syncStatus");
+      if (el) el.textContent = msg;
+    }
+
     function canManage(post) {
       return Boolean(post && post.ownerId && post.ownerId === MY_UID);
     }
@@ -324,24 +348,39 @@
       return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     }
 
-    async function syncSupabase() {
-      if (!hasSupabase() || isSyncing) return;
+    function baseUrl() {
+      return SUPABASE_URL.replace(/\/+$/, "");
+    }
+
+    async function syncSupabase(manual = false) {
+      if (!hasSupabase()) {
+        setSyncStatus("Mahalliy rejim (Supabase kaliti kiritilmagan)");
+        return;
+      }
+      if (isSyncing) return;
       isSyncing = true;
+      if (manual) setSyncStatus("Baza yangilanmoqda...");
+
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`, {
+        const res = await fetch(`${baseUrl()}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`, {
           signal: ctrl.signal,
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          }
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length) {
           posts = rows;
           saveLocal();
           draw();
         }
+        setSyncStatus("Supabase ulangan • Umumiy baza");
       } catch (_) {
+        setSyncStatus("Mahalliy kesh ko‘rsatilmoqda");
       } finally {
         clearTimeout(timer);
         isSyncing = false;
@@ -351,20 +390,24 @@
     async function pushToSupabase(item) {
       if (!hasSupabase()) return;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+        const res = await fetch(`${baseUrl()}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
           method: "POST",
           signal: ctrl.signal,
           headers: {
             "Content-Type": "application/json",
             apikey: SUPABASE_ANON_KEY,
             Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: "resolution=merge-duplicates"
+            Prefer: "resolution=merge-duplicates,return=minimal"
           },
           body: JSON.stringify(item)
         });
+        if (res.ok) {
+          setSyncStatus("Supabase ga saqlandi");
+        }
       } catch (_) {
+        setSyncStatus("Baza vaqtincha ulanmadi (lokal saqlandi)");
       } finally {
         clearTimeout(timer);
       }
@@ -373,15 +416,17 @@
     async function deleteFromSupabase(id) {
       if (!hasSupabase()) return;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}&ownerId=eq.${encodeURIComponent(MY_UID)}`, {
+        await fetch(`${baseUrl()}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}&ownerId=eq.${encodeURIComponent(MY_UID)}`, {
           method: "DELETE",
           signal: ctrl.signal,
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          }
         });
-      } catch (_) {
-      } finally {
+      } catch (_) {} finally {
         clearTimeout(timer);
       }
     }
@@ -583,7 +628,7 @@
 
     function selectCat(id) {
       if (id === "youtube") {
-        window.location.href = "youtube.html";
+        window.location.href = YOUTUBE_PAGE_URL;
         return;
       }
       curCat = id;
@@ -675,7 +720,7 @@
 
     updateAuthBtn();
     draw();
-    syncSupabase();
+    syncSupabase(false);
   </script>
 </body>
 </html>
