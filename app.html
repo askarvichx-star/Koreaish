@@ -51,7 +51,8 @@
     .chip.yt-link { background: rgba(218,54,51,.15); color: #ff7b72; border-color: rgba(218,54,51,.4); }
 
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; cursor: pointer; transition: border-color .15s; }
+    .card:hover { border-color: #484f58; }
     .card img { width: 100%; height: 190px; object-fit: cover; display: block; background: #080b10; }
     .card-b { padding: 12px; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
@@ -70,15 +71,67 @@
     .b-call { flex: 1; background: #238636; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 95px; }
     .b-lock { flex: 1; background: rgba(227,179,65,.14); color: #e3b341; border: 1px solid rgba(227,179,65,.35); text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 140px; }
     .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .b-del { background: rgba(248,81,73,.14); color: #ff7b72; border: 1px solid rgba(248,81,73,.35); padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.84); z-index: 99; padding: 14px; overflow-y: auto; }
-    .m-box { max-width: 480px; margin: 16px auto; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; }
+    .m-box { max-width: 480px; margin: 16px auto; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; position: relative; }
     label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 4px; font-weight: 700; }
     .pick-label { display: block; width: 100%; background: #0d1117; color: #f0f6fc; border: 1px dashed #388bfd; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; margin-bottom: 8px; }
     .preview-box { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #30363d; }
     .loc-hint { font-size: 11px; color: #3fb950; margin-bottom: 8px; min-height: 14px; }
+
+    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; position: relative; }
+    .detail-title-head { font-size: 14px; font-weight: 800; color: #8b949e; }
+    .detail-right { display: flex; align-items: center; gap: 6px; position: relative; }
+    .dots-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .dots-menu {
+      display: none;
+      position: absolute;
+      top: 42px;
+      right: 0;
+      min-width: 195px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.65);
+      z-index: 120;
+    }
+    .dots-menu.open { display: block; }
+    .dots-item {
+      width: 100%;
+      background: transparent;
+      color: #e6edf3;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dots-item:hover { background: #161b22; }
+    .dots-item.danger { color: #ff7b72; }
+    .dots-item.danger:hover { background: rgba(248,81,73,.14); }
+    .detail-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #080b10; display: block; }
+    .detail-desc { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 12px; font-size: 13px; color: #e6edf3; line-height: 1.6; margin-bottom: 12px; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -118,6 +171,16 @@
   </div>
 
   <button class="fab-add" id="fabAdd" type="button" onclick="openAddModal()">+</button>
+
+  <div class="modal" id="detailModal" onclick="if(event.target===this)closeDetailModal()">
+    <div class="m-box" onclick="closeDotsMenu()">
+      <div class="detail-top">
+        <div class="detail-title-head">E'lon tafsilotlari</div>
+        <div class="detail-right" id="detailRight"></div>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
 
   <div class="modal" id="authModal">
     <div class="m-box">
@@ -326,6 +389,7 @@
 
     let curCat = "all", curBrand = "all";
     let editingId = null;
+    let activeDetailId = null;
     let currentEditImg = null;
     let modalGpsCoords = null;
     let selectedImgs = [];
@@ -346,8 +410,15 @@
       if (el) el.textContent = msg;
     }
 
+    // Faqat shu postni joylagan muallif tahrirlashi, holatini o'zgartirishi va o'chirishi mumkin
     function canManage(post) {
-      return Boolean(post && post.ownerId && post.ownerId === MY_UID);
+      return Boolean(
+        post &&
+        typeof post.ownerId === "string" &&
+        post.ownerId.length > 0 &&
+        post.ownerId !== "system" &&
+        post.ownerId === MY_UID
+      );
     }
 
     function saveLocal() {
@@ -358,7 +429,8 @@
       const active = document.activeElement;
       const modalOpen =
         document.getElementById("m").style.display === "block" ||
-        document.getElementById("authModal").style.display === "block";
+        document.getElementById("authModal").style.display === "block" ||
+        document.getElementById("detailModal").style.display === "block";
       const typingInSearch = active && active.id === "q";
       return Boolean(modalOpen || typingInSearch);
     }
@@ -414,7 +486,7 @@
         const rows = await res.json();
         if (Array.isArray(rows)) {
           const nextList = rows.length ? rows : SEED;
-          const sig = JSON.stringify(nextList.map(r => [r.id, r.st, r.title, r.price]));
+          const sig = JSON.stringify(nextList.map(r => [r.id, r.st, r.title, r.price, r.ownerId]));
           posts = nextList;
           saveLocal();
           if (sig !== lastRemoteSignature || manual) {
@@ -422,7 +494,7 @@
             draw();
           }
         }
-        setSyncStatus("Umumiy baza faol • Bir vaqtda ko‘rish mumkin");
+        setSyncStatus("Umumiy baza faol • Faqat muallif tahrirlay oladi");
       } catch (err) {
         setSyncStatus(`Baza ulanmadi (${err && err.message ? err.message : "tarmoq"}) — SQL jadvalni tekshiring`);
       } finally {
@@ -433,15 +505,21 @@
 
     async function pushToSupabase(item) {
       if (!isSupabaseConfigured()) return;
+      if (!canManage(item)) return;
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
       try {
-        const res = await fetch(getSupabaseRestUrl("?on_conflict=id"), {
-          method: "POST",
+        const isUpdate = Boolean(editingId);
+        const url = isUpdate
+          ? getSupabaseRestUrl(`?id=eq.${encodeURIComponent(item.id)}&ownerId=eq.${encodeURIComponent(MY_UID)}`)
+          : getSupabaseRestUrl("");
+
+        const res = await fetch(url, {
+          method: isUpdate ? "PATCH" : "POST",
           signal: ctrl.signal,
           headers: getSupabaseHeaders({
             "Content-Type": "application/json",
-            Prefer: "resolution=merge-duplicates,return=minimal"
+            Prefer: "return=minimal"
           }),
           body: JSON.stringify(item)
         });
@@ -449,11 +527,37 @@
           lastRemoteSignature = "";
           await syncSupabase(true);
         } else {
-          setSyncStatus(`Saqlash xatosi (${res.status}) — SQL jadval va ruxsatlarni tekshiring`);
+          setSyncStatus(`Saqlash xatosi (${res.status}) — faqat o‘z postingizni o‘zgartirish mumkin`);
         }
       } catch (_) {
         setSyncStatus("Tarmoq xatosi — lokal saqlandi");
       } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function updatePostInSupabase(item) {
+      if (!isSupabaseConfigured() || !canManage(item)) return;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const res = await fetch(
+          getSupabaseRestUrl(`?id=eq.${encodeURIComponent(item.id)}&ownerId=eq.${encodeURIComponent(MY_UID)}`),
+          {
+            method: "PATCH",
+            signal: ctrl.signal,
+            headers: getSupabaseHeaders({
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            }),
+            body: JSON.stringify({ st: item.st })
+          }
+        );
+        if (res.ok) {
+          lastRemoteSignature = "";
+          await syncSupabase(true);
+        }
+      } catch (_) {} finally {
         clearTimeout(timer);
       }
     }
@@ -478,6 +582,93 @@
       } catch (_) {} finally {
         clearTimeout(timer);
       }
+    }
+
+    function getStatusBadge(st) {
+      const cls = st === "ok" ? "s-ok" : st === "neg" ? "s-neg" : "s-sold";
+      const txt = st === "ok" ? "Sotuvda" : st === "neg" ? "Kelishilmoqda" : "Sotildi";
+      return `<span class="st ${cls}">${txt}</span>`;
+    }
+
+    function getContactHtml(post) {
+      const registered = isRegistered();
+      const cleanPhone = normalizePhone(post.phone || "");
+      if (!registered) {
+        return `<button class="b-lock" type="button" onclick="event.stopPropagation();openAuthModal()">🔒 Bog‘lanish uchun ro‘yxatdan o‘ting</button>`;
+      }
+      if (cleanPhone) {
+        return `<a class="b-call" href="tel:${cleanPhone}" onclick="event.stopPropagation()">📞 Qo‘ng‘iroq</a><a class="b-blue" href="sms:${cleanPhone}" onclick="event.stopPropagation()">💬 SMS</a>`;
+      }
+      return `<a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" onclick="event.stopPropagation()">Bog‘lanish</a>`;
+    }
+
+    function toggleDotsMenu(ev) {
+      ev.stopPropagation();
+      const menu = document.getElementById("dotsMenu");
+      if (menu) menu.classList.toggle("open");
+    }
+
+    function closeDotsMenu() {
+      const menu = document.getElementById("dotsMenu");
+      if (menu) menu.classList.remove("open");
+    }
+
+    function openDetailModal(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      activeDetailId = id;
+      const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
+      const registered = isRegistered();
+      const cleanPhone = normalizePhone(p.phone || "");
+      const isAuthor = canManage(p);
+
+      // Faqat e'lon joylovchi (muallif) o'zi joylagan post ichiga kirganda 3 nuqta (⋮) chiqadi
+      const ownerDotsHtml = isAuthor ? `
+        <button class="dots-btn" type="button" aria-label="Post amallari" onclick="toggleDotsMenu(event)">⋮</button>
+        <div class="dots-menu" id="dotsMenu" onclick="event.stopPropagation()">
+          <button class="dots-item" type="button" onclick="closeDotsMenu();closeDetailModal();openEditModal(${p.id})">✏️ Postni tahrirlash</button>
+          <button class="dots-item" type="button" onclick="closeDotsMenu();cycleSt(${p.id})">🔄 Holatni o‘zgartirish</button>
+          <button class="dots-item danger" type="button" onclick="closeDotsMenu();deletePost(${p.id})">🗑️ Postni o‘chirish</button>
+        </div>
+      ` : "";
+
+      document.getElementById("detailRight").innerHTML = `
+        ${ownerDotsHtml}
+        <button class="b-sec" type="button" onclick="closeDetailModal()">✕</button>
+      `;
+
+      const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
+        ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
+        : "";
+      const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
+
+      document.getElementById("detailBody").innerHTML = `
+        <img class="detail-img" src="${p.img || DEF_IMG}" alt="${p.title}" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
+        <div class="row">
+          <div class="t" style="font-size:17px;">${p.title}</div>
+          ${getStatusBadge(p.st)}
+        </div>
+        <div class="pr" style="font-size:17px;">${p.price}</div>
+        <div class="meta">
+          📍 ${p.addr} • <b>${d} km</b><br/>
+          ${phoneLine}
+          ${autoLine}
+          ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
+          ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
+        </div>
+        <div class="detail-desc">${p.desc}</div>
+        <div class="act">
+          ${getContactHtml(p)}
+        </div>
+      `;
+
+      document.getElementById("detailModal").style.display = "block";
+    }
+
+    function closeDetailModal() {
+      closeDotsMenu();
+      document.getElementById("detailModal").style.display = "none";
+      activeDetailId = null;
     }
 
     function toggleSub() {
@@ -551,10 +742,13 @@
 
     function openEditModal(id) {
       const p = posts.find(x => x.id === id);
-      if (!p || !canManage(p)) return;
+      if (!p || !canManage(p)) {
+        alert("Siz faqat o‘zingiz joylagan postni tahrirlashingiz mumkin.");
+        return;
+      }
       editingId = p.id;
       resetPostForm();
-      document.getElementById("mTitle").textContent = "E'lonni tahrirlash";
+      document.getElementById("mTitle").textContent = "Postni tahrirlash";
       document.getElementById("mSubmitBtn").textContent = "O‘zgarishni saqlash";
       document.getElementById("cat").value = p.cat || "used";
       toggleSub();
@@ -616,7 +810,12 @@
       const addr = document.getElementById("addr").value.trim();
       const phone = normalizePhone(document.getElementById("contactPhone").value) || (curUser && curUser.phone) || "";
       const existing = editingId ? posts.find(x => x.id === editingId) : null;
-      if (existing && !canManage(existing)) return;
+
+      if (existing && !canManage(existing)) {
+        alert("Boshqa foydalanuvchi postini tahrirlash mumkin emas.");
+        return;
+      }
+
       const [lat, lon] = resolveCoords(addr, modalGpsCoords || (existing && existing.addr === addr ? [existing.lat, existing.lon] : null));
 
       const isAuto = cat === "auto";
@@ -625,7 +824,7 @@
       const finalImg = selectedImgs[0] || currentEditImg || DEF_IMG;
 
       const itemData = {
-        id: editingId || Date.now(),
+        id: existing ? existing.id : Date.now(),
         ownerId: existing ? existing.ownerId : MY_UID,
         cat,
         brand: isAuto ? (document.getElementById("brand").value.trim() || "Boshqa") : "",
@@ -659,9 +858,10 @@
     function deletePost(id) {
       const p = posts.find(x => x.id === id);
       if (!p || !canManage(p)) return;
-      if (!confirm("Ushbu e'lonni o‘chirishni tasdiqlaysizmi?")) return;
+      if (!confirm("Ushbu postni o‘chirishni tasdiqlaysizmi?")) return;
       posts = posts.filter(x => x.id !== id);
       saveLocal();
+      if (activeDetailId === id) closeDetailModal();
       draw();
       deleteFromSupabase(id);
     }
@@ -672,7 +872,8 @@
       p.st = p.st === "ok" ? "neg" : p.st === "neg" ? "sold" : "ok";
       saveLocal();
       draw();
-      pushToSupabase(p);
+      if (activeDetailId === id) openDetailModal(id);
+      updatePostInSupabase(p);
     }
 
     function selectCat(id) {
@@ -723,30 +924,19 @@
 
       document.getElementById("list").innerHTML = items.length ? items.map(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
-        const stCls = p.st === "ok" ? "s-ok" : p.st === "neg" ? "s-neg" : "s-sold";
-        const stTxt = p.st === "ok" ? "Sotuvda" : p.st === "neg" ? "Kelishilmoqda" : "Sotildi";
         const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
           ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
           : "";
         const cleanPhone = normalizePhone(p.phone || "");
         const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
-        const contactBtns = !registered
-          ? `<button class="b-lock" type="button" onclick="openAuthModal()">🔒 Bog‘lanish uchun ro‘yxatdan o‘ting</button>`
-          : (cleanPhone
-              ? `<a class="b-call" href="tel:${cleanPhone}">📞 Qo‘ng‘iroq</a><a class="b-blue" href="sms:${cleanPhone}">💬 SMS</a>`
-              : `<a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener">Bog‘lanish</a>`);
-        const ownerBtns = canManage(p) ? `
-          <button class="b-sec" type="button" onclick="cycleSt(${p.id})">Holat</button>
-          <button class="b-sec" type="button" onclick="openEditModal(${p.id})">✏️ Tahrirlash</button>
-          <button class="b-del" type="button" onclick="deletePost(${p.id})">🗑️ O‘chirish</button>
-        ` : "";
+
         return `
-          <div class="card">
+          <div class="card" onclick="openDetailModal(${p.id})">
             <img src="${p.img || DEF_IMG}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
             <div class="card-b">
               <div class="row">
                 <div class="t">${p.title}</div>
-                <span class="st ${stCls}">${stTxt}</span>
+                ${getStatusBadge(p.st)}
               </div>
               <div class="pr">${p.price}</div>
               <div class="meta">
@@ -758,8 +948,7 @@
                 📝 ${p.desc}
               </div>
               <div class="act">
-                ${contactBtns}
-                ${ownerBtns}
+                ${getContactHtml(p)}
               </div>
             </div>
           </div>
