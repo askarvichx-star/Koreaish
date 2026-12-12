@@ -2,68 +2,111 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Koreaish</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 72px; }
-    .wrap { max-width: 680px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .logo { font-size: 20px; font-weight: 900; color: #e3b341; }
-    .status-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; }
-    .btn-add { width: 100%; background: #238636; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 12px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 92px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .logo { font-size: 22px; font-weight: 900; color: #e3b341; }
+    .auth-btn { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .auth-btn.ok { border-color: #2ea043; color: #3fb950; }
+
+    .sync-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .fab-add {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+      color: #fff;
+      border: none;
+      font-size: 28px;
+      font-weight: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      cursor: pointer;
+      z-index: 90;
+      line-height: 1;
+    }
+    .fab-add:active { transform: scale(0.95); }
+
     .box { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-    .inp, .sel { width: 100%; background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 10px; color: #fff; font-size: 13px; margin-bottom: 8px; outline: none; }
-    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .inp, .sel, .ta { width: 100%; background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 10px; color: #fff; font-size: 13px; margin-bottom: 8px; outline: none; }
+    .inp:focus, .sel:focus, .ta:focus { border-color: #388bfd; }
+    .ta { min-height: 68px; resize: vertical; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
     .chip { background: #0d1117; color: #8b949e; border: 1px solid #30363d; border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .chip.active { background: #1f6feb; color: #fff; border-color: #388bfd; }
+    .chip.yt-link { background: rgba(218,54,51,.15); color: #ff7b72; border-color: rgba(218,54,51,.4); }
+
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
-    .card img { width: 100%; height: 175px; object-fit: cover; display: block; background: #080b10; }
+    .card img { width: 100%; height: 190px; object-fit: cover; display: block; background: #080b10; }
     .card-b { padding: 12px; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
     .t { font-size: 15px; font-weight: 800; }
+
     .st { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
     .s-ok { background: rgba(46,160,67,.18); color: #3fb950; }
     .s-neg { background: rgba(210,153,34,.18); color: #d29922; }
     .s-sold { background: rgba(248,81,73,.18); color: #f85149; }
+
     .pr { font-size: 15px; font-weight: 800; color: #e3b341; margin-bottom: 6px; }
-    .meta { font-size: 12px; color: #8b949e; line-height: 1.5; margin-bottom: 10px; }
+    .meta { font-size: 12px; color: #8b949e; line-height: 1.55; margin-bottom: 10px; }
+
     .act { display: flex; gap: 6px; flex-wrap: wrap; }
-    .b-blue { flex: 1; background: #1f6feb; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-    .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 99; padding: 14px; overflow-y: auto; }
+    .b-blue { flex: 1; background: #1f6feb; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 90px; }
+    .b-call { flex: 1; background: #238636; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 95px; }
+    .b-lock { flex: 1; background: rgba(227,179,65,.14); color: #e3b341; border: 1px solid rgba(227,179,65,.35); text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 140px; }
+    .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .b-del { background: rgba(248,81,73,.14); color: #ff7b72; border: 1px solid rgba(248,81,73,.35); padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.84); z-index: 99; padding: 14px; overflow-y: auto; }
     .m-box { max-width: 480px; margin: 16px auto; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; }
     label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 4px; font-weight: 700; }
+    .pick-label { display: block; width: 100%; background: #0d1117; color: #f0f6fc; border: 1px dashed #388bfd; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; margin-bottom: 8px; }
+    .preview-box { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #30363d; }
+    .loc-hint { font-size: 11px; color: #3fb950; margin-bottom: 8px; min-height: 14px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <div class="logo">Koreaish</div>
-      <div style="display:flex;gap:6px;">
-        <button class="b-sec" type="button" onclick="syncSupabase(true)">Yangilash</button>
-        <button class="b-sec" type="button" onclick="resetDemo()">Tiklash</button>
-      </div>
+      <button class="auth-btn" id="authBtn" type="button" onclick="openAuthModal()">👤 Ro‘yxatdan o‘tish</button>
     </div>
-    <div class="status-bar" id="syncStatus">Rejim: lokal tezkor kesh (qotmaydi)</div>
 
-    <button class="btn-add" type="button" onclick="openM()">➕ Yangi e'lon qo‘shish</button>
+    <div class="sync-bar">
+      <span id="syncStatus">Baza tekshirilmoqda...</span>
+      <button class="b-sec" style="padding:4px 9px;font-size:11px;" type="button" onclick="syncSupabase(true)">↻ Yangilash</button>
+    </div>
 
     <div class="box">
-      <input class="inp" id="q" type="text" placeholder="Qidirish (Avto, marka, ish, buyum, kitob)..." oninput="draw()" />
+      <input class="inp" id="q" type="text" placeholder="Qidirish: avtomobil, marka, ish, buyum yoki kitob..." oninput="draw()" />
       <div class="chips" id="cats"></div>
       <div class="chips" id="brands" style="margin-top:6px;"></div>
       <div class="grid2" id="autoOpt">
         <select class="sel" id="fuel" onchange="draw()">
-          <option value="">Barcha yoqilg‘i</option>
+          <option value="">Barcha yoqilg‘i turlari</option>
           <option value="Benzin">Benzin</option>
           <option value="Dizel">Dizel</option>
           <option value="LPG">LPG</option>
           <option value="Hybrid">Hybrid</option>
         </select>
         <select class="sel" id="kmMax" onchange="draw()">
-          <option value="">Barcha masofa</option>
+          <option value="">Barcha masofalar</option>
           <option value="20">20 km gacha</option>
           <option value="50">50 km gacha</option>
           <option value="150">150 km gacha</option>
@@ -74,10 +117,31 @@
     <div id="list"></div>
   </div>
 
+  <button class="fab-add" id="fabAdd" type="button" onclick="openAddModal()">+</button>
+
+  <div class="modal" id="authModal">
+    <div class="m-box">
+      <div style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:6px;">Telefon raqam orqali ro‘yxatdan o‘tish</div>
+      <div style="font-size:12px;color:#8b949e;margin-bottom:12px;">E’lon egalari bilan bog‘lanish tugmalarini ko‘rish va e’lon joylash uchun raqamingizni kiriting.</div>
+      <form onsubmit="saveUser(event)">
+        <label>Ismingiz</label>
+        <input class="inp" id="uName" required placeholder="Masalan: Azizbek" />
+
+        <label>Telefon raqamingiz</label>
+        <input class="inp" id="uPhone" type="tel" required placeholder="Masalan: +82 10-1234-5678 yoki 01012345678" />
+
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button class="b-sec" style="margin:0;flex:1;background:#238636;color:#fff;border:none;" type="submit">Saqlash</button>
+          <button class="b-sec" type="button" onclick="closeAuthModal()">Yopish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal" id="m">
     <div class="m-box">
-      <div style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:10px;">Yangi e'lon</div>
-      <form onsubmit="addPost(event)">
+      <div id="mTitle" style="font-size:16px;font-weight:800;color:#e3b341;margin-bottom:10px;">Yangi e'lon qo‘shish</div>
+      <form onsubmit="savePost(event)">
         <label>Bo‘lim</label>
         <select class="sel" id="cat" onchange="toggleSub()">
           <option value="auto">🚗 Avtomobil</option>
@@ -87,19 +151,23 @@
         </select>
 
         <label>Sarlavha</label>
-        <input class="inp" id="title" required placeholder="Masalan: Kia K5 / Muzlatkich" />
+        <input class="inp" id="title" required placeholder="Masalan: TOPIK kitobi, Kia K5 yoki kir yuvish mashinasi" />
 
-        <label>Rasm linki (ixtiyoriy)</label>
-        <input class="inp" id="img" placeholder="https://..." />
+        <label for="imgFiles" class="pick-label">🖼️ Galereyadan rasm tanlash</label>
+        <input type="file" id="imgFiles" accept="image/*" multiple style="position:absolute;left:-9999px;opacity:0;" onchange="onPickFiles(event)" />
+        <div class="preview-box" id="imgPreview"></div>
 
         <label>Narx yoki shart</label>
-        <input class="inp" id="price" required placeholder="Masalan: 7,500,000 Won yoki Bepul" />
+        <input class="inp" id="price" required placeholder="Masalan: Bepul, o‘qishga beraman yoki 15,000 Won" />
+
+        <label>Aloqa telefon raqami</label>
+        <input class="inp" id="contactPhone" type="tel" required placeholder="Masalan: +82 10-1234-5678" />
 
         <div id="fAuto">
-          <label>Marka (Hyundai, Kia, SM...)</label>
-          <input class="inp" id="brand" placeholder="Kia" />
-          <label>Yurgani va yoqilg‘i</label>
-          <input class="inp" id="autoMeta" placeholder="110,000 km • LPG" />
+          <label>Marka</label>
+          <input class="inp" id="brand" placeholder="Masalan: Kia yoki Hyundai" />
+          <label>Bosib o‘tgan masofa (km)</label>
+          <input class="inp" id="autoKm" placeholder="Masalan: 112,000 km" />
           <label>Yoqilg‘i turi</label>
           <select class="sel" id="autoFuel">
             <option value="">Tanlanmagan</option>
@@ -111,7 +179,7 @@
         </div>
 
         <div id="fLib" style="display:none;">
-          <label>Kutubxona turi</label>
+          <label>Kutubxona sharti</label>
           <select class="sel" id="libType">
             <option value="Bepul beraman">Bepul beraman</option>
             <option value="O‘qishga beraman">O‘qishga beraman</option>
@@ -120,21 +188,22 @@
         </div>
 
         <div id="fJob" style="display:none;">
-          <label>Viza / Chet ellik qabuli</label>
-          <input class="inp" id="jobVisa" placeholder="Faqat chet elliklar qabul qilinadi / E-9, F-4, H-2" />
+          <label>Viza / Chet elliklar uchun</label>
+          <input class="inp" id="jobVisa" placeholder="Masalan: Chet elliklar qabul qilinadi (E-9, F-4, H-2)" />
         </div>
 
-        <label>Manzil</label>
+        <label>Manzil (yozing yoki bir bosishda aniqlang)</label>
         <div style="display:flex;gap:6px;">
-          <input class="inp" id="addr" required placeholder="Gyeongsan-si" />
-          <button class="b-sec" type="button" onclick="getGps()">GPS</button>
+          <input class="inp" id="addr" required placeholder="Masalan: Gyeongsan, Daegu, Busan..." />
+          <button class="b-sec" type="button" onclick="getPostGps()">📍 Aniqlash</button>
         </div>
+        <div class="loc-hint" id="locHint"></div>
 
-        <label>Ma'lumot</label>
-        <input class="inp" id="desc" required placeholder="Qo‘shimcha ma'lumot..." />
+        <label>Tafsilot va aloqa</label>
+        <textarea class="ta" id="desc" required placeholder="Holati, shartlari va bog‘lanish uchun qo‘shimcha ma'lumot..."></textarea>
 
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn-add" style="margin:0;flex:1;" type="submit">Saqlash</button>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button class="b-sec" style="margin:0;flex:1;background:#238636;color:#fff;border:none;" id="mSubmitBtn" type="submit">Saqlash</button>
           <button class="b-sec" type="button" onclick="closeM()">Yopish</button>
         </div>
       </form>
@@ -142,22 +211,123 @@
   </div>
 
   <script>
-    // Agar Supabase ishlatsangiz, quyidagi ikki qatorni to'ldiring; bo'sh tursa faqat localStorage ishlaydi
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const SUPABASE_TABLE = "posts";
+    const YOUTUBE_PAGE_URL = "bot-infinite-videos.html";
 
-    const DEF_IMG = "https://via.placeholder.com/640x360/161b22/e3b341?text=Koreaish";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor("#0d1117");
+        tg.setBackgroundColor("#0d1117");
+      } catch (_) {}
+    }
+
+    const MY_UID = (() => {
+      try {
+        const tgUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+        if (tgUserId) return "tg_" + String(tgUserId);
+        let uid = localStorage.getItem("ki_uid");
+        if (!uid) {
+          uid = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem("ki_uid", uid);
+        }
+        return uid;
+      } catch (_) {
+        return "u_default";
+      }
+    })();
+
+    let curUser = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("ki_user") || "null");
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    function normalizePhone(raw) {
+      return (raw || "").replace(/[^\d+]/g, "").trim();
+    }
+
+    function isRegistered() {
+      return Boolean(curUser && normalizePhone(curUser.phone).length >= 7);
+    }
+
+    function updateAuthBtn() {
+      const btn = document.getElementById("authBtn");
+      if (!btn) return;
+      if (isRegistered()) {
+        btn.classList.add("ok");
+        btn.textContent = `📞 ${curUser.phone}`;
+      } else {
+        btn.classList.remove("ok");
+        btn.textContent = "👤 Ro‘yxatdan o‘tish";
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("uName").value = (curUser && curUser.name) || "";
+      document.getElementById("uPhone").value = (curUser && curUser.phone) || "";
+      document.getElementById("authModal").style.display = "block";
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").style.display = "none";
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      const name = document.getElementById("uName").value.trim();
+      const phone = normalizePhone(document.getElementById("uPhone").value);
+      if (!phone || phone.length < 7) return;
+      curUser = { name, phone };
+      try { localStorage.setItem("ki_user", JSON.stringify(curUser)); } catch (_) {}
+      updateAuthBtn();
+      closeAuthModal();
+      draw();
+    }
+
+    const DEF_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#161b22"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="26" font-weight="bold">Koreaish</text></svg>`
+    );
+
+    const CITY_COORDS = {
+      gyeongsan: [35.8252, 128.7415],
+      daegu: [35.8714, 128.6014],
+      busan: [35.1796, 129.0756],
+      geoje: [34.8806, 128.6217],
+      seoul: [37.5665, 126.9780],
+      incheon: [37.4563, 126.7052],
+      suwon: [37.2636, 127.0286],
+      ulsan: [35.5384, 129.3114],
+      changwon: [35.2281, 128.6811]
+    };
+
     const SEED = [
-      { id: 1, cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", autoMeta: "112,000 km • LPG", fuel: "LPG", addr: "Gyeongsan-si", lat: 35.8252, lon: 128.7415, desc: "Holati yaxshi, tekshiruvdan o‘tgan.", st: "ok" },
-      { id: 2, cat: "used", title: "Kir yuvish mashinasi (B/U)", img: DEF_IMG, price: "120,000 Won", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Ishlaydi, olib ketish mumkin.", st: "ok" },
-      { id: 3, cat: "library", title: "Koreys tili lug‘ati va qo‘llanma", img: DEF_IMG, price: "Bepul beraman", libType: "Bepul beraman", addr: "Gyeongsan-si", lat: 35.8252, lon: 128.7415, desc: "O‘qiyotganlarga bepul beriladi.", st: "ok" },
-      { id: 4, cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje-si", lat: 34.8806, lon: 128.6217, desc: "Smenali ish, yotoq sharoiti bor.", st: "ok" }
+      { id: 1, ownerId: "system", cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", phone: "+821000000000", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
+      { id: 2, ownerId: "system", cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", phone: "+821000000000", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
+      { id: 3, ownerId: "system", cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", phone: "+821000000000", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
+      { id: 4, ownerId: "system", cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", phone: "+821000000000", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
     ];
 
-    let posts = JSON.parse(localStorage.getItem("ki_posts") || "null") || SEED;
-    let curCat = "all", curBrand = "all";
     let myLat = 35.8252, myLon = 128.7415;
+    let posts = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("ki_posts") || "null") || SEED;
+      } catch (_) {
+        return SEED;
+      }
+    })();
+
+    let curCat = "all", curBrand = "all";
+    let editingId = null;
+    let currentEditImg = null;
+    let modalGpsCoords = null;
+    let selectedImgs = [];
     let isSyncing = false;
 
     const CATS = [
@@ -165,92 +335,128 @@
       { id: "auto", n: "🚗 Avto" },
       { id: "used", n: "📦 Buyumlar" },
       { id: "library", n: "📚 Kutubxona" },
-      { id: "jobs", n: "💼 Ishlar" }
+      { id: "jobs", n: "💼 Ishlar" },
+      { id: "youtube", n: "▶ YouTube" }
     ];
 
-    function setStatus(txt) {
-      document.getElementById("syncStatus").textContent = txt;
+    function setSyncStatus(msg) {
+      const el = document.getElementById("syncStatus");
+      if (el) el.textContent = msg;
+    }
+
+    function canManage(post) {
+      return Boolean(post && post.ownerId && post.ownerId === MY_UID);
     }
 
     function saveLocal() {
-      localStorage.setItem("ki_posts", JSON.stringify(posts));
+      try { localStorage.setItem("ki_posts", JSON.stringify(posts)); } catch (_) {}
     }
 
-    function hasSupabase() {
-      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    function isSupabaseConfigured() {
+      return (
+        typeof SUPABASE_URL === "string" &&
+        SUPABASE_URL.startsWith("https://") &&
+        SUPABASE_URL.includes(".supabase.co") &&
+        !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+        typeof SUPABASE_ANON_KEY === "string" &&
+        SUPABASE_ANON_KEY.length > 20 &&
+        !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
+      );
     }
 
-    // 3 soniyalik timeout bilan Supabase'dan o'qish (qotmaydi)
+    function getSupabaseRestUrl(query = "") {
+      const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+      const cleanTable = (SUPABASE_TABLE || "posts").trim();
+      return `${cleanUrl}/rest/v1/${cleanTable}${query}`;
+    }
+
+    function getSupabaseHeaders(extra = {}) {
+      return {
+        apikey: SUPABASE_ANON_KEY.trim(),
+        Authorization: `Bearer ${SUPABASE_ANON_KEY.trim()}`,
+        ...extra
+      };
+    }
+
     async function syncSupabase(manual = false) {
-      if (!hasSupabase()) {
-        setStatus("Rejim: lokal tezkor kesh (Supabase ulanmagan — qotmaydi)");
+      if (!isSupabaseConfigured()) {
+        setSyncStatus("Mahalliy rejim (SUPABASE_URL kiritilmagan)");
         return;
       }
       if (isSyncing) return;
       isSyncing = true;
-      if (manual) setStatus("Supabase tekshirilmoqda...");
+      if (manual) setSyncStatus("Supabase dan yuklanmoqda...");
 
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
-
+      const timer = setTimeout(() => ctrl.abort(), 6000);
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`, {
+        const res = await fetch(getSupabaseRestUrl("?select=*&order=id.desc"), {
+          method: "GET",
           signal: ctrl.signal,
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          headers: getSupabaseHeaders()
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
-        if (Array.isArray(rows) && rows.length) {
-          posts = rows;
+        if (Array.isArray(rows)) {
+          posts = rows.length ? rows : SEED;
           saveLocal();
           draw();
         }
-        setStatus("Supabase bilan sinxronlandi");
+        setSyncStatus("Supabase ulangan • Umumiy baza");
       } catch (_) {
-        setStatus("Tarmoq sekin/xato — lokal ma'lumot ko‘rsatilmoqda");
+        setSyncStatus("Baza ulanmadi — lokal kesh ko‘rsatilmoqda");
       } finally {
         clearTimeout(timer);
         isSyncing = false;
       }
     }
 
-    // Orqa fonda xavfsiz yozish (UI kutmaydi)
     async function pushToSupabase(item) {
-      if (!hasSupabase()) return;
+      if (!isSupabaseConfigured()) return;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3000);
+      const timer = setTimeout(() => ctrl.abort(), 6000);
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+        const res = await fetch(getSupabaseRestUrl("?on_conflict=id"), {
           method: "POST",
           signal: ctrl.signal,
-          headers: {
+          headers: getSupabaseHeaders({
             "Content-Type": "application/json",
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            Prefer: "resolution=merge-duplicates"
-          },
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          }),
           body: JSON.stringify(item)
         });
+        if (res.ok) {
+          setSyncStatus("Supabase bazasiga saqlandi");
+        } else {
+          setSyncStatus(`Baza xatosi (${res.status}) — lokal saqlandi`);
+        }
       } catch (_) {
-        // Xatoda foydalanuvchi bloklanmaydi
+        setSyncStatus("Tarmoq xatosi — lokal saqlandi");
       } finally {
         clearTimeout(timer);
       }
     }
 
-    function resetDemo() {
-      posts = [...SEED];
-      curCat = "all";
-      curBrand = "all";
-      saveLocal();
-      draw();
+    async function deleteFromSupabase(id) {
+      if (!isSupabaseConfigured()) return;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const res = await fetch(
+          getSupabaseRestUrl(`?id=eq.${encodeURIComponent(id)}&ownerId=eq.${encodeURIComponent(MY_UID)}`),
+          {
+            method: "DELETE",
+            signal: ctrl.signal,
+            headers: getSupabaseHeaders()
+          }
+        );
+        if (res.ok) {
+          setSyncStatus("Supabase bazasidan o‘chirildi");
+        }
+      } catch (_) {} finally {
+        clearTimeout(timer);
+      }
     }
-
-    function openM() { document.getElementById("m").style.display = "block"; }
-    function closeM() { document.getElementById("m").style.display = "none"; }
 
     function toggleSub() {
       const c = document.getElementById("cat").value;
@@ -259,13 +465,121 @@
       document.getElementById("fJob").style.display = c === "jobs" ? "block" : "none";
     }
 
-    function getGps() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(p => {
-        myLat = p.coords.latitude;
-        myLon = p.coords.longitude;
-        document.getElementById("addr").value = `Gyeongsan / GPS (${myLat.toFixed(2)}, ${myLon.toFixed(2)})`;
-      }, () => {});
+    function renderPreview() {
+      const box = document.getElementById("imgPreview");
+      const list = selectedImgs.length ? selectedImgs : (currentEditImg ? [currentEditImg] : []);
+      box.innerHTML = list.map(src => `<img class="thumb" src="${src}" alt="Rasm" />`).join("");
+    }
+
+    function compressFile(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = () => resolve(DEF_IMG);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(DEF_IMG);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onPickFiles(e) {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      if (!files.length) return;
+      selectedImgs = await Promise.all(files.map(compressFile));
+      renderPreview();
+    }
+
+    function resetPostForm() {
+      document.querySelector("#m form").reset();
+      selectedImgs = [];
+      currentEditImg = null;
+      modalGpsCoords = null;
+      document.getElementById("imgFiles").value = "";
+      document.getElementById("imgPreview").innerHTML = "";
+      document.getElementById("locHint").textContent = "";
+      if (curUser && curUser.phone) {
+        document.getElementById("contactPhone").value = curUser.phone;
+      }
+      toggleSub();
+    }
+
+    function openAddModal() {
+      if (!isRegistered()) {
+        openAuthModal();
+        return;
+      }
+      editingId = null;
+      resetPostForm();
+      document.getElementById("mTitle").textContent = "Yangi e'lon qo‘shish";
+      document.getElementById("mSubmitBtn").textContent = "Saqlash";
+      document.getElementById("m").style.display = "block";
+    }
+
+    function openEditModal(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p || !canManage(p)) return;
+      editingId = p.id;
+      resetPostForm();
+      document.getElementById("mTitle").textContent = "E'lonni tahrirlash";
+      document.getElementById("mSubmitBtn").textContent = "O‘zgarishni saqlash";
+      document.getElementById("cat").value = p.cat || "used";
+      toggleSub();
+      document.getElementById("title").value = p.title || "";
+      document.getElementById("price").value = p.price || "";
+      document.getElementById("contactPhone").value = p.phone || (curUser && curUser.phone) || "";
+      document.getElementById("brand").value = p.brand || "";
+      document.getElementById("autoKm").value = p.autoKm || "";
+      document.getElementById("autoFuel").value = p.fuel || "";
+      document.getElementById("libType").value = p.libType || "Bepul beraman";
+      document.getElementById("jobVisa").value = p.jobVisa || "";
+      document.getElementById("addr").value = p.addr || "";
+      document.getElementById("desc").value = p.desc || "";
+      currentEditImg = p.img || DEF_IMG;
+      renderPreview();
+      document.getElementById("m").style.display = "block";
+    }
+
+    function closeM() {
+      document.getElementById("m").style.display = "none";
+      editingId = null;
+    }
+
+    function getPostGps() {
+      const hint = document.getElementById("locHint");
+      const addrEl = document.getElementById("addr");
+      if (!navigator.geolocation) {
+        hint.textContent = "Joylashuv aniqlanmadi, manzilni qo‘lda kiriting.";
+        return;
+      }
+      hint.textContent = "Manzil aniqlanmoqda...";
+      navigator.geolocation.getCurrentPosition(pos => {
+        modalGpsCoords = [pos.coords.latitude, pos.coords.longitude];
+        if (!addrEl.value.trim()) addrEl.value = "Gyeongsan";
+        hint.textContent = `Koordinata olindi (${modalGpsCoords[0].toFixed(3)}, ${modalGpsCoords[1].toFixed(3)})`;
+      }, () => {
+        hint.textContent = "Joylashuvga ruxsat berilmadi — manzilni qo‘lda yozing.";
+      });
+    }
+
+    function resolveCoords(addrText, explicitGps = null) {
+      if (explicitGps && Array.isArray(explicitGps)) return explicitGps;
+      const low = (addrText || "").toLowerCase();
+      for (const key of Object.keys(CITY_COORDS)) {
+        if (low.includes(key)) return CITY_COORDS[key];
+      }
+      return [myLat, myLon];
     }
 
     function kmDist(a1, o1, a2, o2) {
@@ -274,83 +588,139 @@
       return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x)));
     }
 
-    function addPost(e) {
+    function savePost(e) {
       e.preventDefault();
       const cat = document.getElementById("cat").value;
-      const rawImg = document.getElementById("img").value.trim();
-      const safeImg = rawImg.startsWith("http") ? rawImg : DEF_IMG;
-      const newItem = {
-        id: Date.now(),
+      const addr = document.getElementById("addr").value.trim();
+      const phone = normalizePhone(document.getElementById("contactPhone").value) || (curUser && curUser.phone) || "";
+      const existing = editingId ? posts.find(x => x.id === editingId) : null;
+      if (existing && !canManage(existing)) return;
+      const [lat, lon] = resolveCoords(addr, modalGpsCoords || (existing && existing.addr === addr ? [existing.lat, existing.lon] : null));
+
+      const isAuto = cat === "auto";
+      const isLib = cat === "library";
+      const isJob = cat === "jobs";
+      const finalImg = selectedImgs[0] || currentEditImg || DEF_IMG;
+
+      const itemData = {
+        id: editingId || Date.now(),
+        ownerId: existing ? existing.ownerId : MY_UID,
         cat,
-        brand: cat === "auto" ? (document.getElementById("brand").value.trim() || "Boshqa") : "",
+        brand: isAuto ? (document.getElementById("brand").value.trim() || "Boshqa") : "",
         title: document.getElementById("title").value.trim(),
-        img: safeImg,
+        img: finalImg,
         price: document.getElementById("price").value.trim(),
-        autoMeta: document.getElementById("autoMeta").value.trim(),
-        fuel: document.getElementById("autoFuel").value,
-        libType: document.getElementById("libType").value,
-        jobVisa: document.getElementById("jobVisa").value.trim(),
-        addr: document.getElementById("addr").value.trim(),
-        lat: myLat,
-        lon: myLon,
+        phone,
+        autoKm: isAuto ? document.getElementById("autoKm").value.trim() : "",
+        fuel: isAuto ? document.getElementById("autoFuel").value : "",
+        libType: isLib ? document.getElementById("libType").value : "",
+        jobVisa: isJob ? document.getElementById("jobVisa").value.trim() : "",
+        addr,
+        lat,
+        lon,
         desc: document.getElementById("desc").value.trim(),
-        st: "ok"
+        st: existing ? existing.st : "ok"
       };
-      posts.unshift(newItem);
+
+      if (editingId) {
+        posts = posts.map(x => x.id === editingId ? itemData : x);
+      } else {
+        posts.unshift(itemData);
+      }
+
       saveLocal();
       closeM();
-      e.target.reset();
-      toggleSub();
       draw();
-      pushToSupabase(newItem);
+      pushToSupabase(itemData);
+    }
+
+    function deletePost(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p || !canManage(p)) return;
+      if (!confirm("Ushbu e'lonni o‘chirishni tasdiqlaysizmi?")) return;
+      posts = posts.filter(x => x.id !== id);
+      saveLocal();
+      draw();
+      deleteFromSupabase(id);
     }
 
     function cycleSt(id) {
       const p = posts.find(x => x.id === id);
-      if (!p) return;
+      if (!p || !canManage(p)) return;
       p.st = p.st === "ok" ? "neg" : p.st === "neg" ? "sold" : "ok";
       saveLocal();
       draw();
       pushToSupabase(p);
     }
 
+    function selectCat(id) {
+      if (id === "youtube") {
+        window.location.href = YOUTUBE_PAGE_URL;
+        return;
+      }
+      curCat = id;
+      curBrand = "all";
+      draw();
+    }
+
     function draw() {
       const q = document.getElementById("q").value.trim().toLowerCase();
       const fuel = document.getElementById("fuel").value;
       const kmMax = document.getElementById("kmMax").value;
+      const registered = isRegistered();
 
-      document.getElementById("cats").innerHTML = CATS.map(c =>
-        `<button class="chip ${curCat === c.id ? "active" : ""}" onclick="curCat='${c.id}';curBrand='all';draw()">${c.n}</button>`
-      ).join("");
+      document.getElementById("cats").innerHTML = CATS.map(c => {
+        const cls = c.id === "youtube" ? "chip yt-link" : `chip ${curCat === c.id ? "active" : ""}`;
+        return `<button class="${cls}" type="button" onclick="selectCat('${c.id}')">${c.n}</button>`;
+      }).join("");
 
       const brands = [...new Set(posts.filter(p => p.cat === "auto" && p.st !== "sold" && p.brand).map(p => p.brand))];
       const bEl = document.getElementById("brands");
-      if (curCat === "auto" || curCat === "all") {
+      if (curCat === "auto") {
         bEl.style.display = "flex";
-        bEl.innerHTML = `<button class="chip ${curBrand === "all" ? "active" : ""}" onclick="curBrand='all';draw()">Barcha marka</button>` +
+        bEl.innerHTML = `<button class="chip ${curBrand === "all" ? "active" : ""}" onclick="curBrand='all';draw()">Barcha markalar</button>` +
           brands.map(b => `<button class="chip ${curBrand === b ? "active" : ""}" onclick="curBrand='${b}';draw()">${b}</button>`).join("");
       } else {
+        curBrand = "all";
         bEl.style.display = "none";
       }
 
-      document.getElementById("autoOpt").style.display = (curCat === "auto" || curCat === "all") ? "grid" : "none";
+      document.getElementById("autoOpt").style.display = curCat === "auto" ? "grid" : "none";
 
       const items = posts.filter(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
+        const autoMatch = curCat !== "auto" || (
+          (!fuel || p.fuel === fuel) &&
+          (!kmMax || d <= Number(kmMax))
+        );
         return (curCat === "all" || p.cat === curCat) &&
                (curBrand === "all" || p.brand === curBrand) &&
-               (!fuel || p.fuel === fuel) &&
-               (!kmMax || d <= Number(kmMax)) &&
-               (!q || `${p.title} ${p.brand} ${p.addr} ${p.desc} ${p.jobVisa || ""}`.toLowerCase().includes(q));
+               autoMatch &&
+               (!q || `${p.title} ${p.brand || ""} ${p.addr} ${p.desc} ${p.jobVisa || ""} ${p.libType || ""}`.toLowerCase().includes(q));
       });
 
       document.getElementById("list").innerHTML = items.length ? items.map(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
         const stCls = p.st === "ok" ? "s-ok" : p.st === "neg" ? "s-neg" : "s-sold";
         const stTxt = p.st === "ok" ? "Sotuvda" : p.st === "neg" ? "Kelishilmoqda" : "Sotildi";
+        const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
+          ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
+          : "";
+        const cleanPhone = normalizePhone(p.phone || "");
+        const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
+        const contactBtns = !registered
+          ? `<button class="b-lock" type="button" onclick="openAuthModal()">🔒 Bog‘lanish uchun ro‘yxatdan o‘ting</button>`
+          : (cleanPhone
+              ? `<a class="b-call" href="tel:${cleanPhone}">📞 Qo‘ng‘iroq</a><a class="b-blue" href="sms:${cleanPhone}">💬 SMS</a>`
+              : `<a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener">Bog‘lanish</a>`);
+        const ownerBtns = canManage(p) ? `
+          <button class="b-sec" type="button" onclick="cycleSt(${p.id})">Holat</button>
+          <button class="b-sec" type="button" onclick="openEditModal(${p.id})">✏️ Tahrirlash</button>
+          <button class="b-del" type="button" onclick="deletePost(${p.id})">🗑️ O‘chirish</button>
+        ` : "";
         return `
           <div class="card">
-            <img src="${p.img}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
+            <img src="${p.img || DEF_IMG}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
             <div class="card-b">
               <div class="row">
                 <div class="t">${p.title}</div>
@@ -359,24 +729,24 @@
               <div class="pr">${p.price}</div>
               <div class="meta">
                 📍 ${p.addr} • <b>${d} km</b><br/>
-                ${p.autoMeta ? `🚗 ${p.autoMeta}<br/>` : ""}
-                ${p.libType ? `📚 ${p.libType}<br/>` : ""}
-                ${p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
+                ${phoneLine}
+                ${autoLine}
+                ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
+                ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
                 📝 ${p.desc}
               </div>
               <div class="act">
-                <a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener">Bog‘lanish</a>
-                <button class="b-sec" type="button" onclick="cycleSt(${p.id})">Holatni o‘zgartirish</button>
+                ${contactBtns}
+                ${ownerBtns}
               </div>
             </div>
           </div>
         `;
-      }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">E'lon topilmadi</div>`;
+      }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">Mos e'lon topilmadi</div>`;
     }
 
-    // 1) Darhol lokal ma'lumotni chiqarish
+    updateAuthBtn();
     draw();
-    // 2) Keyin 3s cheklov bilan Supabase'ni tekshirish
     syncSupabase(false);
   </script>
 </body>
