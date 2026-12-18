@@ -15,7 +15,7 @@
     .auth-btn { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .auth-btn.ok { border-color: #2ea043; color: #3fb950; }
 
-    .sync-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sync-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: flex-start; align-items: center; }
 
     .fab-add {
       position: fixed;
@@ -48,7 +48,6 @@
     .chips::-webkit-scrollbar { display: none; }
     .chip { background: #0d1117; color: #8b949e; border: 1px solid #30363d; border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .chip.active { background: #1f6feb; color: #fff; border-color: #388bfd; }
-    .chip.yt-link { background: rgba(218,54,51,.15); color: #ff7b72; border-color: rgba(218,54,51,.4); }
 
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; cursor: pointer; transition: border-color .15s; }
@@ -143,7 +142,6 @@
 
     <div class="sync-bar">
       <span id="syncStatus">Baza ulanmoqda...</span>
-      <button class="b-sec" style="padding:4px 9px;font-size:11px;" type="button" onclick="syncSupabase(true)">↻ Yangilash</button>
     </div>
 
     <div class="box">
@@ -277,7 +275,6 @@
     const SUPABASE_URL = "https://lzxczttrxpgfjddslcia.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_MpCE3TUuzBsgBS0Z_tY4LA_1itl4u87";
     const SUPABASE_TABLE = "posts";
-    const YOUTUBE_PAGE_URL = "bot-infinite-videos.html?cat=all&only=all";
     const AUTO_SYNC_MS = 8000;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -361,6 +358,7 @@
 
     const CITY_COORDS = {
       gyeongsan: [35.8252, 128.7415],
+      gimcheon: [36.1195, 128.1189],
       daegu: [35.8714, 128.6014],
       busan: [35.1796, 129.0756],
       geoje: [34.8806, 128.6217],
@@ -401,8 +399,7 @@
       { id: "auto", n: "🚗 Avto" },
       { id: "used", n: "📦 Buyumlar" },
       { id: "library", n: "📚 Kutubxona" },
-      { id: "jobs", n: "💼 Ishlar" },
-      { id: "youtube", n: "▶ YouTube" }
+      { id: "jobs", n: "💼 Ishlar" }
     ];
 
     function setSyncStatus(msg) {
@@ -471,7 +468,7 @@
       if (!manual && isUserEditingOrTyping()) return;
 
       isSyncing = true;
-      if (manual) setSyncStatus("Bazadan yuklanmoqda...");
+      if (manual) setSyncStatus("Avtomatik yangilanmoqda...");
 
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
@@ -493,7 +490,7 @@
             draw();
           }
         }
-        setSyncStatus("Umumiy baza faol • Faqat muallif tahrirlay oladi");
+        setSyncStatus("Avtomatik yangilanish faol • Faqat muallif tahrirlay oladi");
       } catch (err) {
         setSyncStatus(`Baza ulanmadi (${err && err.message ? err.message : "tarmoq"}) — SQL jadvalni tekshiring`);
       } finally {
@@ -770,6 +767,40 @@
       editingId = null;
     }
 
+    async function reverseGeocodeKorea(lat, lon) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=12&addressdetails=1&accept-language=en`;
+        const res = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error("Geocode HTTP error");
+        const data = await res.json();
+        const addr = data && data.address ? data.address : {};
+        const place =
+          addr.city ||
+          addr.town ||
+          addr.county ||
+          addr.borough ||
+          addr.state ||
+          data.name ||
+          "";
+        return place.replace(/\s+(si|gun|gu|do)$/i, "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function detectNearestCityFallback(lat, lon) {
+      let bestCity = "Gyeongsan";
+      let bestDist = Infinity;
+      for (const [name, [cLat, cLon]] of Object.entries(CITY_COORDS)) {
+        const d = kmDist(lat, lon, cLat, cLon);
+        if (d < bestDist) {
+          bestDist = d;
+          bestCity = name.charAt(0).toUpperCase() + name.slice(1);
+        }
+      }
+      return bestCity;
+    }
+
     function getPostGps() {
       const hint = document.getElementById("locHint");
       const addrEl = document.getElementById("addr");
@@ -778,10 +809,14 @@
         return;
       }
       hint.textContent = "Manzil aniqlanmoqda...";
-      navigator.geolocation.getCurrentPosition(pos => {
-        modalGpsCoords = [pos.coords.latitude, pos.coords.longitude];
-        if (!addrEl.value.trim()) addrEl.value = "Gyeongsan";
-        hint.textContent = `Koordinata olindi (${modalGpsCoords[0].toFixed(3)}, ${modalGpsCoords[1].toFixed(3)})`;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        modalGpsCoords = [lat, lon];
+        const geoName = await reverseGeocodeKorea(lat, lon);
+        const finalName = geoName || detectNearestCityFallback(lat, lon);
+        addrEl.value = finalName;
+        hint.textContent = `Koordinata olindi (${lat.toFixed(3)}, ${lon.toFixed(3)}) • ${finalName}`;
       }, () => {
         hint.textContent = "Joylashuvga ruxsat berilmadi — manzilni qo‘lda yozing.";
       });
@@ -875,10 +910,6 @@
     }
 
     function selectCat(id) {
-      if (id === "youtube") {
-        window.location.href = YOUTUBE_PAGE_URL;
-        return;
-      }
       curCat = id;
       curBrand = "all";
       draw();
@@ -891,8 +922,7 @@
       const registered = isRegistered();
 
       document.getElementById("cats").innerHTML = CATS.map(c => {
-        const cls = c.id === "youtube" ? "chip yt-link" : `chip ${curCat === c.id ? "active" : ""}`;
-        return `<button class="${cls}" type="button" onclick="selectCat('${c.id}')">${c.n}</button>`;
+        return `<button class="chip ${curCat === c.id ? "active" : ""}" type="button" onclick="selectCat('${c.id}')">${c.n}</button>`;
       }).join("");
 
       const brands = [...new Set(posts.filter(p => p.cat === "auto" && p.st !== "sold" && p.brand).map(p => p.brand))];
