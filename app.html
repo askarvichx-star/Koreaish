@@ -145,23 +145,27 @@
     </div>
 
     <div class="box">
-      <input class="inp" id="q" type="text" placeholder="Qidirish: avtomobil, marka, ish, buyum yoki kitob..." oninput="draw()" />
+      <input class="inp" id="q" type="text" placeholder="Qidirish..." oninput="onSearchInput(this.value)" />
       <div class="chips" id="cats"></div>
-      <div class="chips" id="brands" style="margin-top:6px;"></div>
-      <div class="grid2" id="autoOpt">
-        <select class="sel" id="fuel" onchange="draw()">
-          <option value="">Barcha yoqilg‘i turlari</option>
-          <option value="Benzin">Benzin</option>
-          <option value="Dizel">Dizel</option>
-          <option value="LPG">LPG</option>
-          <option value="Hybrid">Hybrid</option>
-        </select>
-        <select class="sel" id="kmMax" onchange="draw()">
-          <option value="">Barcha masofalar</option>
-          <option value="20">20 km gacha</option>
-          <option value="50">50 km gacha</option>
-          <option value="150">150 km gacha</option>
-        </select>
+
+      <!-- Faqat Avto bo'limi uchun mustaqil filtrlar -->
+      <div id="autoSectionFilters" style="display:none;margin-top:6px;">
+        <div class="chips" id="brands"></div>
+        <div class="grid2">
+          <select class="sel" id="fuel" onchange="onAutoFilterChange()">
+            <option value="">Barcha yoqilg‘i turlari</option>
+            <option value="Benzin">Benzin</option>
+            <option value="Dizel">Dizel</option>
+            <option value="LPG">LPG</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+          <select class="sel" id="kmMax" onchange="onAutoFilterChange()">
+            <option value="">Barcha masofalar</option>
+            <option value="20">20 km gacha</option>
+            <option value="50">50 km gacha</option>
+            <option value="150">150 km gacha</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -385,7 +389,24 @@
       }
     })();
 
-    let curCat = "all", curBrand = "all";
+    // Har bir bo'limning o'z mustaqil holati (bir-biriga bog'liq emas)
+    const sectionState = {
+      all:     { q: "" },
+      auto:    { q: "", brand: "all", fuel: "", kmMax: "" },
+      used:    { q: "" },
+      library: { q: "" },
+      jobs:    { q: "" }
+    };
+
+    const CATS = [
+      { id: "all",     n: "Barchasi",    ph: "Barcha bo‘limlardan qidirish..." },
+      { id: "auto",    n: "🚗 Avto",     ph: "Avtomobil yoki marka qidirish..." },
+      { id: "used",    n: "📦 Buyumlar", ph: "Ishlatilgan buyum qidirish..." },
+      { id: "library", n: "📚 Kutubxona", ph: "Kitob yoki qo‘llanma qidirish..." },
+      { id: "jobs",    n: "💼 Ishlar",   ph: "Ish yoki viza turi qidirish..." }
+    ];
+
+    let curCat = "all";
     let editingId = null;
     let activeDetailId = null;
     let currentEditImg = null;
@@ -394,13 +415,16 @@
     let isSyncing = false;
     let lastRemoteSignature = "";
 
-    const CATS = [
-      { id: "all", n: "Barchasi" },
-      { id: "auto", n: "🚗 Avto" },
-      { id: "used", n: "📦 Buyumlar" },
-      { id: "library", n: "📚 Kutubxona" },
-      { id: "jobs", n: "💼 Ishlar" }
-    ];
+    function onSearchInput(val) {
+      sectionState[curCat].q = val;
+      draw();
+    }
+
+    function onAutoFilterChange() {
+      sectionState.auto.fuel = document.getElementById("fuel").value;
+      sectionState.auto.kmMax = document.getElementById("kmMax").value;
+      draw();
+    }
 
     function setSyncStatus(msg) {
       const el = document.getElementById("syncStatus");
@@ -449,10 +473,7 @@
 
     function getSupabaseHeaders(extra = {}) {
       const key = SUPABASE_ANON_KEY.trim();
-      const headers = {
-        apikey: key,
-        ...extra
-      };
+      const headers = { apikey: key, ...extra };
       if (key.startsWith("eyJ")) {
         headers.Authorization = `Bearer ${key}`;
       }
@@ -468,8 +489,6 @@
       if (!manual && isUserEditingOrTyping()) return;
 
       isSyncing = true;
-      if (manual) setSyncStatus("Avtomatik yangilanmoqda...");
-
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
       try {
@@ -500,8 +519,7 @@
     }
 
     async function pushToSupabase(item) {
-      if (!isSupabaseConfigured()) return;
-      if (!canManage(item)) return;
+      if (!isSupabaseConfigured() || !canManage(item)) return;
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
       try {
@@ -522,12 +540,8 @@
         if (res.ok) {
           lastRemoteSignature = "";
           await syncSupabase(true);
-        } else {
-          setSyncStatus(`Saqlash xatosi (${res.status}) — faqat o‘z postingizni o‘zgartirish mumkin`);
         }
-      } catch (_) {
-        setSyncStatus("Tarmoq xatosi — lokal saqlandi");
-      } finally {
+      } catch (_) {} finally {
         clearTimeout(timer);
       }
     }
@@ -720,6 +734,9 @@
       if (curUser && curUser.phone) {
         document.getElementById("contactPhone").value = curUser.phone;
       }
+      if (curCat !== "all") {
+        document.getElementById("cat").value = curCat;
+      }
       toggleSub();
     }
 
@@ -911,43 +928,55 @@
 
     function selectCat(id) {
       curCat = id;
-      curBrand = "all";
+      const meta = CATS.find(c => c.id === id);
+      const qEl = document.getElementById("q");
+      qEl.value = sectionState[curCat].q || "";
+      qEl.placeholder = meta ? meta.ph : "Qidirish...";
+      if (curCat === "auto") {
+        document.getElementById("fuel").value = sectionState.auto.fuel;
+        document.getElementById("kmMax").value = sectionState.auto.kmMax;
+      }
       draw();
     }
 
     function draw() {
-      const q = document.getElementById("q").value.trim().toLowerCase();
-      const fuel = document.getElementById("fuel").value;
-      const kmMax = document.getElementById("kmMax").value;
+      const state = sectionState[curCat];
+      const q = (state.q || "").trim().toLowerCase();
       const registered = isRegistered();
 
       document.getElementById("cats").innerHTML = CATS.map(c => {
         return `<button class="chip ${curCat === c.id ? "active" : ""}" type="button" onclick="selectCat('${c.id}')">${c.n}</button>`;
       }).join("");
 
-      const brands = [...new Set(posts.filter(p => p.cat === "auto" && p.st !== "sold" && p.brand).map(p => p.brand))];
-      const bEl = document.getElementById("brands");
+      const autoBox = document.getElementById("autoSectionFilters");
       if (curCat === "auto") {
-        bEl.style.display = "flex";
-        bEl.innerHTML = `<button class="chip ${curBrand === "all" ? "active" : ""}" onclick="curBrand='all';draw()">Barcha markalar</button>` +
-          brands.map(b => `<button class="chip ${curBrand === b ? "active" : ""}" onclick="curBrand='${b}';draw()">${b}</button>`).join("");
+        autoBox.style.display = "block";
+        const brands = [...new Set(posts.filter(p => p.cat === "auto" && p.st !== "sold" && p.brand).map(p => p.brand))];
+        document.getElementById("brands").innerHTML =
+          `<button class="chip ${sectionState.auto.brand === "all" ? "active" : ""}" type="button" onclick="sectionState.auto.brand='all';draw()">Barcha markalar</button>` +
+          brands.map(b => `<button class="chip ${sectionState.auto.brand === b ? "active" : ""}" type="button" onclick="sectionState.auto.brand='${b}';draw()">${b}</button>`).join("");
       } else {
-        curBrand = "all";
-        bEl.style.display = "none";
+        autoBox.style.display = "none";
       }
-
-      document.getElementById("autoOpt").style.display = curCat === "auto" ? "grid" : "none";
 
       const items = posts.filter(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
-        const autoMatch = curCat !== "auto" || (
-          (!fuel || p.fuel === fuel) &&
-          (!kmMax || d <= Number(kmMax))
-        );
-        return (curCat === "all" || p.cat === curCat) &&
-               (curBrand === "all" || p.brand === curBrand) &&
-               autoMatch &&
-               (!q || `${p.title} ${p.brand || ""} ${p.addr} ${p.desc} ${p.jobVisa || ""} ${p.libType || ""}`.toLowerCase().includes(q));
+
+        if (curCat !== "all" && p.cat !== curCat) return false;
+
+        if (curCat === "auto") {
+          const { brand, fuel, kmMax } = sectionState.auto;
+          if (brand !== "all" && p.brand !== brand) return false;
+          if (fuel && p.fuel !== fuel) return false;
+          if (kmMax && d > Number(kmMax)) return false;
+        }
+
+        if (q) {
+          const haystack = `${p.title} ${p.brand || ""} ${p.addr} ${p.desc} ${p.jobVisa || ""} ${p.libType || ""}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
       });
 
       document.getElementById("list").innerHTML = items.length ? items.map(p => {
