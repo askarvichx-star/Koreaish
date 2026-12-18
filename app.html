@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 92px; }
+    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 130px; }
     .wrap { max-width: 720px; margin: 0 auto; }
 
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -19,10 +19,10 @@
 
     .fab-add {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      width: 56px;
-      height: 56px;
+      bottom: 84px;
+      right: 16px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
       color: #fff;
@@ -34,7 +34,7 @@
       justify-content: center;
       box-shadow: 0 4px 14px rgba(0,0,0,0.55);
       cursor: pointer;
-      z-index: 90;
+      z-index: 85;
       line-height: 1;
     }
     .fab-add:active { transform: scale(0.95); }
@@ -66,10 +66,51 @@
     .meta { font-size: 12px; color: #8b949e; line-height: 1.55; margin-bottom: 10px; }
 
     .act { display: flex; gap: 6px; flex-wrap: wrap; }
-    .b-blue { flex: 1; background: #1f6feb; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 90px; }
-    .b-call { flex: 1; background: #238636; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 95px; }
+    .b-blue { flex: 1; background: #1f6feb; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 90px; border: none; cursor: pointer; }
+    .b-call { flex: 1; background: #238636; color: #fff; text-decoration: none; text-align: center; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; min-width: 95px; border: none; cursor: pointer; }
     .b-lock { flex: 1; background: rgba(227,179,65,.14); color: #e3b341; border: 1px solid rgba(227,179,65,.35); text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 140px; }
     .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+    /* Mustaqil YouTube bo'limi */
+    #ytSection { display: none; }
+    .yt-stage { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .yt-frame-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #05070a; }
+    .yt-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .yt-controls { padding: 12px; }
+    .yt-now { font-size: 14px; font-weight: 800; color: #f0f6fc; margin-bottom: 8px; }
+    .yt-btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .yt-pill { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .yt-pill.on { background: rgba(46,160,67,.18); border-color: #2ea043; color: #3fb950; }
+    .yt-item { display: flex; gap: 10px; align-items: center; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 8px; margin-bottom: 8px; cursor: pointer; }
+    .yt-item.playing { border-color: #e3b341; background: rgba(227,179,65,.07); }
+    .yt-thumb { width: 104px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #080b10; }
+    .yt-info { flex: 1; min-width: 0; }
+    .yt-title { font-size: 13px; font-weight: 800; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yt-sub { font-size: 11px; color: #8b949e; margin-top: 3px; }
+
+    /* Ovozni saqlab turuvchi pastki mini-pleyer (boshqa bo'limga o'tganda ham ko'rinadi) */
+    .bg-audio-bar {
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: #161b22;
+      border: 1px solid #e3b341;
+      border-radius: 14px;
+      padding: 8px 10px;
+      z-index: 95;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bg-audio-bar.show { display: flex; }
+    .bg-audio-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer; }
+    .bg-audio-dot { width: 10px; height: 10px; border-radius: 50%; background: #3fb950; flex-shrink: 0; }
+    .bg-audio-title { font-size: 12px; font-weight: 800; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bg-audio-sub { font-size: 10px; color: #e3b341; }
+    .bg-audio-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.84); z-index: 99; padding: 14px; overflow-y: auto; }
     .m-box { max-width: 480px; margin: 16px auto; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 16px; position: relative; }
@@ -82,50 +123,10 @@
     .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; position: relative; }
     .detail-title-head { font-size: 14px; font-weight: 800; color: #8b949e; }
     .detail-right { display: flex; align-items: center; gap: 6px; position: relative; }
-    .dots-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: #0d1117;
-      color: #f0f6fc;
-      border: 1px solid #30363d;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-    .dots-menu {
-      display: none;
-      position: absolute;
-      top: 42px;
-      right: 0;
-      min-width: 195px;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 6px;
-      box-shadow: 0 10px 28px rgba(0,0,0,.65);
-      z-index: 120;
-    }
+    .dots-btn { width: 36px; height: 36px; border-radius: 10px; background: #0d1117; color: #f0f6fc; border: 1px solid #30363d; font-size: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
+    .dots-menu { display: none; position: absolute; top: 42px; right: 0; min-width: 195px; background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 6px; box-shadow: 0 10px 28px rgba(0,0,0,.65); z-index: 120; }
     .dots-menu.open { display: block; }
-    .dots-item {
-      width: 100%;
-      background: transparent;
-      color: #e6edf3;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 12px;
-      text-align: left;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .dots-item { width: 100%; background: transparent; color: #e6edf3; border: none; border-radius: 8px; padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     .dots-item:hover { background: #161b22; }
     .dots-item.danger { color: #ff7b72; }
     .dots-item.danger:hover { background: rgba(248,81,73,.14); }
@@ -169,7 +170,49 @@
       </div>
     </div>
 
+    <!-- E'lonlar ro'yxati (Avto, Buyumlar, Kutubxona, Ishlar, Barchasi) -->
     <div id="list"></div>
+
+    <!-- Mustaqil YouTube bo'limi: cheksiz tomosha + ovoz davom etishi -->
+    <div id="ytSection">
+      <div class="box">
+        <div style="font-size:13px;font-weight:800;color:#e3b341;margin-bottom:6px;">YouTube havola yoki ID qo‘shish</div>
+        <div style="display:flex;gap:6px;">
+          <input class="inp" id="ytUrlInput" style="margin-bottom:0;" placeholder="https://youtu.be/... yoki video ID" />
+          <button class="b-call" style="flex:0 0 auto;padding:0 14px;" type="button" onclick="addCustomYtVideo()">+ Navbatga</button>
+        </div>
+      </div>
+
+      <div class="yt-stage" id="ytStage">
+        <div class="yt-frame-wrap" id="ytFrameBox"></div>
+        <div class="yt-controls">
+          <div class="yt-now" id="ytNowTitle">Video tanlang yoki qo‘ying</div>
+          <div class="yt-btn-row">
+            <button class="yt-pill" id="ytLoopBtn" type="button" onclick="toggleYtLoop()">🔁 Cheksiz takror: Yoniq</button>
+            <button class="yt-pill on" id="ytAutoNextBtn" type="button" onclick="toggleYtAutoNext()">⏭️ Ketma-ket cheksiz: Yoniq</button>
+            <button class="yt-pill on" id="ytBgAudioBtn" type="button" onclick="toggleYtBgMode()">🔊 Ovozni saqlash: Yoniq</button>
+            <button class="yt-pill" type="button" onclick="playNextYt()">Keyingisi →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ytQueueList"></div>
+    </div>
+  </div>
+
+  <!-- Boshqa bo'lim yoki botga o'tganda ham ovozni ushlab turuvchi mini-pleyer -->
+  <div class="bg-audio-bar" id="bgAudioBar">
+    <div class="bg-audio-left" onclick="goToYtTab()">
+      <span class="bg-audio-dot" id="bgAudioDot"></span>
+      <div style="min-width:0;">
+        <div class="bg-audio-title" id="bgAudioTitle">YouTube ovoz faol</div>
+        <div class="bg-audio-sub" id="bgAudioSub">Bo‘lim o‘zgarsa ham ovoz uzilmaydi</div>
+      </div>
+    </div>
+    <div class="bg-audio-actions">
+      <button class="b-sec" style="padding:6px 10px;font-size:11px;" type="button" onclick="playNextYt()">⏭️</button>
+      <button class="b-sec" style="padding:6px 10px;font-size:11px;color:#ff7b72;" type="button" onclick="stopYtCompletely()">✕</button>
+    </div>
   </div>
 
   <button class="fab-add" id="fabAdd" type="button" onclick="openAddModal()">+</button>
@@ -380,6 +423,25 @@
       { id: 4, ownerId: "system", cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", phone: "+821000000000", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
     ];
 
+    // Mustaqil YouTube navbati (boshqa bo'limlarga aloqasi yo'q)
+    let ytQueue = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("ki_yt_queue") || "null");
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (_) {}
+      return [
+        { id: "jfKfPfyJRdk", title: "Lofi Hip Hop Radio — Beats to Relax/Study to" },
+        { id: "5qap5aO4i9A", title: "Chill & Focus Music Stream" },
+        { id: "DWcJFNfaw9c", title: "Ambient Study & Work Mix" }
+      ];
+    })();
+
+    let ytIndex = 0;
+    let ytLoop = true;
+    let ytAutoNext = true;
+    let ytKeepAudio = true;
+    let ytActiveSession = false;
+
     let myLat = 35.8252, myLon = 128.7415;
     let posts = (() => {
       try {
@@ -389,13 +451,14 @@
       }
     })();
 
-    // Har bir bo'limning o'z mustaqil holati (bir-biriga bog'liq emas)
+    // Har bir bo'lim mustaqil
     const sectionState = {
       all:     { q: "" },
       auto:    { q: "", brand: "all", fuel: "", kmMax: "" },
       used:    { q: "" },
       library: { q: "" },
-      jobs:    { q: "" }
+      jobs:    { q: "" },
+      youtube: { q: "" }
     };
 
     const CATS = [
@@ -403,7 +466,8 @@
       { id: "auto",    n: "🚗 Avto",     ph: "Avtomobil yoki marka qidirish..." },
       { id: "used",    n: "📦 Buyumlar", ph: "Ishlatilgan buyum qidirish..." },
       { id: "library", n: "📚 Kutubxona", ph: "Kitob yoki qo‘llanma qidirish..." },
-      { id: "jobs",    n: "💼 Ishlar",   ph: "Ish yoki viza turi qidirish..." }
+      { id: "jobs",    n: "💼 Ishlar",   ph: "Ish yoki viza turi qidirish..." },
+      { id: "youtube", n: "▶️ YouTube",  ph: "Navbatdagi videolarni filtrlash..." }
     ];
 
     let curCat = "all";
@@ -415,9 +479,177 @@
     let isSyncing = false;
     let lastRemoteSignature = "";
 
+    function extractYtId(input) {
+      if (!input) return "";
+      const s = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function saveYtQueue() {
+      try { localStorage.setItem("ki_yt_queue", JSON.stringify(ytQueue)); } catch (_) {}
+    }
+
+    function updateMediaSession(item) {
+      if (!("mediaSession" in navigator) || !item) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: item.title || "Koreaish YouTube",
+          artist: "Koreaish",
+          artwork: [
+            { src: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" }
+          ]
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", () => playNextYt());
+        navigator.mediaSession.setActionHandler("previoustrack", () => playPrevYt());
+      } catch (_) {}
+    }
+
+    function renderYtIframe() {
+      const box = document.getElementById("ytFrameBox");
+      const nowEl = document.getElementById("ytNowTitle");
+      if (!box || !nowEl) return;
+      if (!ytQueue.length) {
+        box.innerHTML = "";
+        nowEl.textContent = "Navbat bo‘sh";
+        return;
+      }
+      if (ytIndex < 0) ytIndex = 0;
+      if (ytIndex >= ytQueue.length) ytIndex = 0;
+      const item = ytQueue[ytIndex];
+      nowEl.textContent = `▶️ ${item.title}`;
+      updateMediaSession(item);
+
+      const loopParams = ytLoop
+        ? `&loop=1&playlist=${encodeURIComponent(item.id)}`
+        : "";
+
+      const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1${loopParams}`;
+      box.innerHTML = `<iframe id="ytIframe" src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      ytActiveSession = true;
+      updateBgAudioBar();
+    }
+
+    function selectYtIndex(idx) {
+      if (!ytQueue.length) return;
+      ytIndex = ((idx % ytQueue.length) + ytQueue.length) % ytQueue.length;
+      renderYtIframe();
+      drawYtQueue();
+    }
+
+    function playNextYt() {
+      if (!ytQueue.length) return;
+      if (ytIndex + 1 < ytQueue.length) {
+        selectYtIndex(ytIndex + 1);
+      } else if (ytAutoNext || ytLoop) {
+        selectYtIndex(0);
+      }
+    }
+
+    function playPrevYt() {
+      if (!ytQueue.length) return;
+      selectYtIndex(ytIndex - 1);
+    }
+
+    function addCustomYtVideo() {
+      const inp = document.getElementById("ytUrlInput");
+      const vid = extractYtId(inp.value);
+      if (!vid) {
+        alert("To‘g‘ri YouTube havola yoki 11 belgili video ID kiriting.");
+        return;
+      }
+      ytQueue.unshift({ id: vid, title: `YouTube video (${vid})` });
+      ytIndex = 0;
+      inp.value = "";
+      saveYtQueue();
+      renderYtIframe();
+      drawYtQueue();
+    }
+
+    function toggleYtLoop() {
+      ytLoop = !ytLoop;
+      const btn = document.getElementById("ytLoopBtn");
+      btn.classList.toggle("on", ytLoop);
+      btn.textContent = `🔁 Cheksiz takror: ${ytLoop ? "Yoniq" : "O‘chiq"}`;
+      if (ytActiveSession) renderYtIframe();
+    }
+
+    function toggleYtAutoNext() {
+      ytAutoNext = !ytAutoNext;
+      const btn = document.getElementById("ytAutoNextBtn");
+      btn.classList.toggle("on", ytAutoNext);
+      btn.textContent = `⏭️ Ketma-ket cheksiz: ${ytAutoNext ? "Yoniq" : "O‘chiq"}`;
+    }
+
+    function toggleYtBgMode() {
+      ytKeepAudio = !ytKeepAudio;
+      const btn = document.getElementById("ytBgAudioBtn");
+      btn.classList.toggle("on", ytKeepAudio);
+      btn.textContent = `🔊 Ovozni saqlash: ${ytKeepAudio ? "Yoniq" : "O‘chiq"}`;
+      updateBgAudioBar();
+    }
+
+    function stopYtCompletely() {
+      ytActiveSession = false;
+      const box = document.getElementById("ytFrameBox");
+      if (box) box.innerHTML = "";
+      updateBgAudioBar();
+    }
+
+    function updateBgAudioBar() {
+      const bar = document.getElementById("bgAudioBar");
+      const titleEl = document.getElementById("bgAudioTitle");
+      if (!bar || !titleEl) return;
+      const item = ytQueue[ytIndex];
+      if (ytActiveSession && ytKeepAudio && item && curCat !== "youtube") {
+        bar.classList.add("show");
+        titleEl.textContent = item.title;
+      } else {
+        bar.classList.remove("show");
+      }
+    }
+
+    function goToYtTab() {
+      selectCat("youtube");
+    }
+
+    function drawYtQueue() {
+      const q = (sectionState.youtube.q || "").trim().toLowerCase();
+      const box = document.getElementById("ytQueueList");
+      if (!box) return;
+      const filtered = ytQueue
+        .map((v, i) => ({ v, i }))
+        .filter(({ v }) => !q || v.title.toLowerCase().includes(q) || v.id.toLowerCase().includes(q));
+
+      box.innerHTML = filtered.length ? filtered.map(({ v, i }) => {
+        const isCur = i === ytIndex && ytActiveSession;
+        return `
+          <div class="yt-item ${isCur ? "playing" : ""}" onclick="selectYtIndex(${i})">
+            <img class="yt-thumb" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+            <div class="yt-info">
+              <div class="yt-title">${v.title}</div>
+              <div class="yt-sub">${isCur ? "🔊 Hozir ijroda • Cheksiz rejim" : "Bosib darhol ijro etish"}</div>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">Video topilmadi</div>`;
+    }
+
+    // Sahifa/oyna/ekran holati o'zgarganda ovozni to'xtatmaslikka urinish
+    document.addEventListener("visibilitychange", () => {
+      if (ytActiveSession && ytKeepAudio) {
+        updateBgAudioBar();
+      }
+    });
+
     function onSearchInput(val) {
       sectionState[curCat].q = val;
-      draw();
+      if (curCat === "youtube") {
+        drawYtQueue();
+      } else {
+        draw();
+      }
     }
 
     function onAutoFilterChange() {
@@ -734,7 +966,7 @@
       if (curUser && curUser.phone) {
         document.getElementById("contactPhone").value = curUser.phone;
       }
-      if (curCat !== "all") {
+      if (curCat !== "all" && curCat !== "youtube") {
         document.getElementById("cat").value = curCat;
       }
       toggleSub();
@@ -949,6 +1181,28 @@
       }).join("");
 
       const autoBox = document.getElementById("autoSectionFilters");
+      const listEl = document.getElementById("list");
+      const ytEl = document.getElementById("ytSection");
+      const fabEl = document.getElementById("fabAdd");
+
+      if (curCat === "youtube") {
+        autoBox.style.display = "none";
+        listEl.style.display = "none";
+        ytEl.style.display = "block";
+        fabEl.style.display = "none";
+        if (!ytActiveSession && ytQueue.length) {
+          renderYtIframe();
+        }
+        drawYtQueue();
+        updateBgAudioBar();
+        return;
+      }
+
+      ytEl.style.display = "none";
+      listEl.style.display = "block";
+      fabEl.style.display = "flex";
+      updateBgAudioBar();
+
       if (curCat === "auto") {
         autoBox.style.display = "block";
         const brands = [...new Set(posts.filter(p => p.cat === "auto" && p.st !== "sold" && p.brand).map(p => p.brand))];
@@ -979,7 +1233,7 @@
         return true;
       });
 
-      document.getElementById("list").innerHTML = items.length ? items.map(p => {
+      listEl.innerHTML = items.length ? items.map(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
         const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
           ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
