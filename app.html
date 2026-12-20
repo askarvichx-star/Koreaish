@@ -52,7 +52,8 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; cursor: pointer; transition: border-color .15s; }
     .card:hover { border-color: #484f58; }
-    .card img { width: 100%; height: 190px; object-fit: cover; display: block; background: #080b10; }
+    .card-img-wrap { position: relative; width: 100%; height: 190px; background: #080b10; overflow: hidden; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-b { padding: 12px; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
     .t { font-size: 15px; font-weight: 800; }
@@ -71,6 +72,45 @@
     .b-lock { flex: 1; background: rgba(227,179,65,.14); color: #e3b341; border: 1px solid rgba(227,179,65,.35); text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 140px; }
     .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
+    /* Avto galereya (rasmlar bitta rasm orqasida) */
+    .auto-gallery { position: relative; width: 100%; margin-bottom: 12px; border-radius: 12px; overflow: hidden; background: #080b10; }
+    .auto-gallery img { width: 100%; height: 260px; object-fit: cover; display: block; }
+    .gal-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.65); color: #fff; border: 1px solid #30363d; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .gal-prev { left: 8px; }
+    .gal-next { right: 8px; }
+    .gal-count { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.72); color: #e3b341; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
+
+    /* ONEEXPO raqam yopish belgisi */
+    .plate-mask {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #000;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 3px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      pointer-events: none;
+    }
+
+    /* Narxlar va CIP jadvali */
+    .price-box { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+    .price-kr { font-size: 16px; font-weight: 900; color: #e3b341; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cip-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #21262d; align-items: center; }
+    .cip-row:last-child { border-bottom: none; }
+    .cip-head { color: #8b949e; font-weight: 700; font-size: 11px; }
+    .cip-val { color: #3fb950; font-weight: 800; }
+    .cip-tax { color: #d29922; font-weight: 700; text-align: right; }
+
+    /* Holat va kraska ma'lumotlari */
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .spec-item { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 7px 9px; font-size: 12px; }
+    .spec-lbl { color: #8b949e; font-size: 10px; display: block; margin-bottom: 2px; }
+
     /* Mustaqil YouTube bo'limi */
     #ytSection { display: none; }
     .yt-stage { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
@@ -88,7 +128,7 @@
     .yt-title { font-size: 13px; font-weight: 800; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .yt-sub { font-size: 11px; color: #8b949e; margin-top: 3px; }
 
-    /* Ovozni saqlab turuvchi pastki mini-pleyer (boshqa bo'limga o'tganda ham ko'rinadi) */
+    /* Pastki fon ovoz mini-pleyeri */
     .bg-audio-bar {
       display: none;
       position: fixed;
@@ -159,6 +199,7 @@
             <option value="Dizel">Dizel</option>
             <option value="LPG">LPG</option>
             <option value="Hybrid">Hybrid</option>
+            <option value="Elektro">Elektro</option>
           </select>
           <select class="sel" id="kmMax" onchange="onAutoFilterChange()">
             <option value="">Barcha masofalar</option>
@@ -170,10 +211,10 @@
       </div>
     </div>
 
-    <!-- E'lonlar ro'yxati (Avto, Buyumlar, Kutubxona, Ishlar, Barchasi) -->
+    <!-- E'lonlar ro'yxati -->
     <div id="list"></div>
 
-    <!-- Mustaqil YouTube bo'limi: cheksiz tomosha + ovoz davom etishi -->
+    <!-- Mustaqil YouTube bo'limi -->
     <div id="ytSection">
       <div class="box">
         <div style="font-size:13px;font-weight:800;color:#e3b341;margin-bottom:6px;">YouTube havola yoki ID qo‘shish</div>
@@ -188,7 +229,7 @@
         <div class="yt-controls">
           <div class="yt-now" id="ytNowTitle">Video tanlang yoki qo‘ying</div>
           <div class="yt-btn-row">
-            <button class="yt-pill" id="ytLoopBtn" type="button" onclick="toggleYtLoop()">🔁 Cheksiz takror: Yoniq</button>
+            <button class="yt-pill on" id="ytLoopBtn" type="button" onclick="toggleYtLoop()">🔁 Cheksiz takror: Yoniq</button>
             <button class="yt-pill on" id="ytAutoNextBtn" type="button" onclick="toggleYtAutoNext()">⏭️ Ketma-ket cheksiz: Yoniq</button>
             <button class="yt-pill on" id="ytBgAudioBtn" type="button" onclick="toggleYtBgMode()">🔊 Ovozni saqlash: Yoniq</button>
             <button class="yt-pill" type="button" onclick="playNextYt()">Keyingisi →</button>
@@ -200,13 +241,13 @@
     </div>
   </div>
 
-  <!-- Boshqa bo'lim yoki botga o'tganda ham ovozni ushlab turuvchi mini-pleyer -->
+  <!-- Pastki mini-pleyer -->
   <div class="bg-audio-bar" id="bgAudioBar">
     <div class="bg-audio-left" onclick="goToYtTab()">
-      <span class="bg-audio-dot" id="bgAudioDot"></span>
+      <span class="bg-audio-dot"></span>
       <div style="min-width:0;">
         <div class="bg-audio-title" id="bgAudioTitle">YouTube ovoz faol</div>
-        <div class="bg-audio-sub" id="bgAudioSub">Bo‘lim o‘zgarsa ham ovoz uzilmaydi</div>
+        <div class="bg-audio-sub">Bo‘lim o‘zgarsa ham ovoz uzilmaydi</div>
       </div>
     </div>
     <div class="bg-audio-actions">
@@ -259,23 +300,23 @@
         </select>
 
         <label>Sarlavha</label>
-        <input class="inp" id="title" required placeholder="Masalan: TOPIK kitobi, Kia K5 yoki kir yuvish mashinasi" />
+        <input class="inp" id="title" required placeholder="Masalan: Kia EV3, Grandeur GN7 yoki TOPIK kitobi" />
 
-        <label for="imgFiles" class="pick-label">🖼️ Galereyadan rasm tanlash</label>
+        <label for="imgFiles" class="pick-label">🖼️ Galereyadan rasm tanlash (bir nechta rasm mumkun)</label>
         <input type="file" id="imgFiles" accept="image/*" multiple style="position:absolute;left:-9999px;opacity:0;" onchange="onPickFiles(event)" />
         <div class="preview-box" id="imgPreview"></div>
 
         <label>Narx yoki shart</label>
-        <input class="inp" id="price" required placeholder="Masalan: Bepul, o‘qishga beraman yoki 15,000 Won" />
+        <input class="inp" id="price" required placeholder="Masalan: 38,500,000 Won yoki Bepul" />
 
         <label>Aloqa telefon raqami</label>
         <input class="inp" id="contactPhone" type="tel" required placeholder="Masalan: +82 10-1234-5678" />
 
         <div id="fAuto">
-          <label>Marka</label>
-          <input class="inp" id="brand" placeholder="Masalan: Kia yoki Hyundai" />
+          <label>Marka va model</label>
+          <input class="inp" id="brand" placeholder="Masalan: Hyundai / Kia" />
           <label>Bosib o‘tgan masofa (km)</label>
-          <input class="inp" id="autoKm" placeholder="Masalan: 112,000 km" />
+          <input class="inp" id="autoKm" placeholder="Masalan: 15,200 km" />
           <label>Yoqilg‘i turi</label>
           <select class="sel" id="autoFuel">
             <option value="">Tanlanmagan</option>
@@ -283,7 +324,40 @@
             <option value="Dizel">Dizel</option>
             <option value="LPG">LPG</option>
             <option value="Hybrid">Hybrid</option>
+            <option value="Elektro">Elektro</option>
           </select>
+
+          <label>Kraska (bo‘yalgan joylar)</label>
+          <input class="inp" id="autoPaint" placeholder="Masalan: Toza / Old kapot kraska" />
+          <label>Almashgan detallar</label>
+          <input class="inp" id="autoReplaced" placeholder="Masalan: Yo‘q / O‘ng krilo almashgan" />
+
+          <label>🇰🇷 Koreyadagi narxi (eng tepada)</label>
+          <input class="inp" id="priceKr" placeholder="Masalan: 50,700,000 Won" />
+
+          <label>🇺🇿 Toshkent CIP / Taxminiy rastamojka</label>
+          <div class="grid2">
+            <input class="inp" id="cipUz" placeholder="CIP: ~$38,200" />
+            <input class="inp" id="taxUz" placeholder="Rastamojka: ~$4,500" />
+          </div>
+
+          <label>🇰🇬 Qirg‘iziston CIP / Taxminiy rastamojka</label>
+          <div class="grid2">
+            <input class="inp" id="cipKg" placeholder="CIP: ~$37,700" />
+            <input class="inp" id="taxKg" placeholder="Rastamojka: ~$3,200" />
+          </div>
+
+          <label>🇰🇿 Qozog‘iston CIP / Taxminiy rastamojka</label>
+          <div class="grid2">
+            <input class="inp" id="cipKz" placeholder="CIP: ~$38,000" />
+            <input class="inp" id="taxKz" placeholder="Rastamojka: ~$4,200" />
+          </div>
+
+          <label>🇹🇯 Tojikiston CIP / Taxminiy rastamojka</label>
+          <div class="grid2">
+            <input class="inp" id="cipTj" placeholder="CIP: ~$38,300" />
+            <input class="inp" id="taxTj" placeholder="Rastamojka: ~$3,200" />
+          </div>
         </div>
 
         <div id="fLib" style="display:none;">
@@ -302,7 +376,7 @@
 
         <label>Manzil (yozing yoki bir bosishda aniqlang)</label>
         <div style="display:flex;gap:6px;">
-          <input class="inp" id="addr" required placeholder="Masalan: Gyeongsan, Daegu, Busan..." />
+          <input class="inp" id="addr" required placeholder="Masalan: Gimcheon, Gyeongsan, Daegu..." />
           <button class="b-sec" type="button" onclick="getPostGps()">📍 Aniqlash</button>
         </div>
         <div class="loc-hint" id="locHint"></div>
@@ -350,11 +424,7 @@
     })();
 
     let curUser = (() => {
-      try {
-        return JSON.parse(localStorage.getItem("ki_user") || "null");
-      } catch (_) {
-        return null;
-      }
+      try { return JSON.parse(localStorage.getItem("ki_user") || "null"); } catch (_) { return null; }
     })();
 
     function normalizePhone(raw) {
@@ -400,7 +470,7 @@
     }
 
     const DEF_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#161b22"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="26" font-weight="bold">Koreaish</text></svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#161b22"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="26" font-weight="bold">ONEEXPO</text></svg>`
     );
 
     const CITY_COORDS = {
@@ -416,14 +486,136 @@
       changwon: [35.2281, 128.6811]
     };
 
+    const ENCAR_AUTO_POSTS = [
+      {
+        id: 101,
+        ownerId: "system",
+        cat: "auto",
+        brand: "Hyundai",
+        title: "Staria L3.5 Tourer 9-seater Modern (23/04)",
+        img: DEF_IMG,
+        imgs: [DEF_IMG],
+        price: "Koreya narxi kiritilmagan",
+        priceKr: "Skrinshotda ko‘rinmagan",
+        cipUz: "—", taxUz: "LPG 3.5L (yuqori)",
+        cipKg: "—", taxKg: "YeOII tarifi",
+        cipKz: "—", taxKz: "YeOII tarifi",
+        cipTj: "—", taxTj: "3.5L bo‘yicha",
+        phone: "",
+        autoKm: "16,105 km",
+        fuel: "LPG",
+        paint: "Skrinshotda ko‘rsatilmagan",
+        replaced: "Skrinshotda ko‘rsatilmagan",
+        addr: "Korea (Encar 388누3292)",
+        lat: 35.8252, lon: 128.7415,
+        desc: "Encar 진단+ / Encar 믿고. Ramka avariyasiz tasdiqlangan (23/04식).",
+        st: "ok"
+      },
+      {
+        id: 102,
+        ownerId: "system",
+        cat: "auto",
+        brand: "Hyundai",
+        title: "Palisade (LX3) HEV 2.5T 4WD 7-seater Prestige (25/12)",
+        img: DEF_IMG,
+        imgs: [DEF_IMG],
+        price: "50,700,000 Won",
+        priceKr: "50,700,000 Won (5,070만원)",
+        cipUz: "~$38,200", taxUz: "~$4,500",
+        cipKg: "~$37,700", taxKg: "~$3,200",
+        cipKz: "~$38,000", taxKz: "~$4,200",
+        cipTj: "~$38,300", taxTj: "~$3,200",
+        phone: "",
+        autoKm: "21,696 km",
+        fuel: "Hybrid",
+        paint: "Skrinshotda ko‘rsatilmagan",
+        replaced: "Skrinshotda ko‘rsatilmagan",
+        addr: "Korea (Encar 364어2850)",
+        lat: 35.8252, lon: 128.7415,
+        desc: "Encar 진단+ / Encar 믿고. 25/12식 (26년형), 가솔린+전기.",
+        st: "ok"
+      },
+      {
+        id: 103,
+        ownerId: "system",
+        cat: "auto",
+        brand: "Hyundai",
+        title: "The New Palisade Gasoline 3.8 4WD Calligraphy (23/10)",
+        img: DEF_IMG,
+        imgs: [DEF_IMG],
+        price: "32,500,000 Won",
+        priceKr: "32,500,000 Won (3,250만원)",
+        cipUz: "~$25,500", taxUz: "~$9,800",
+        cipKg: "~$25,000", taxKg: "~$4,500",
+        cipKz: "~$25,300", taxKz: "~$5,500",
+        cipTj: "~$25,600", taxTj: "~$4,500",
+        phone: "",
+        autoKm: "77,451 km",
+        fuel: "Benzin",
+        paint: "Skrinshotda ko‘rsatilmagan",
+        replaced: "Skrinshotda ko‘rsatilmagan",
+        addr: "Korea (Encar 130하2302)",
+        lat: 35.8252, lon: 128.7415,
+        desc: "Encar 진단++ / Encar 360°. Ramka avariyasiz tasdiqlangan (23/10식, 24년형).",
+        st: "ok"
+      },
+      {
+        id: 104,
+        ownerId: "system",
+        cat: "auto",
+        brand: "Hyundai",
+        title: "The New Grandeur (GN7) 2.5 Gasoline 2WD Exclusive (26/07)",
+        img: DEF_IMG,
+        imgs: [DEF_IMG],
+        price: "42,950,000 Won",
+        priceKr: "42,950,000 Won (4,295만원)",
+        cipUz: "~$32,500", taxUz: "~$6,500",
+        cipKg: "~$32,000", taxKg: "~$3,200",
+        cipKz: "~$32,300", taxKz: "~$4,200",
+        cipTj: "~$32,600", taxTj: "~$3,200",
+        phone: "",
+        autoKm: "3,756 km",
+        fuel: "Benzin",
+        paint: "Skrinshotda ko‘rsatilmagan",
+        replaced: "Skrinshotda ko‘rsatilmagan",
+        addr: "Korea (Encar 301어6806)",
+        lat: 35.8252, lon: 128.7415,
+        desc: "Encar 진단. 26/07식 (27년형), 2.5 가솔린 2WD 익스클루시브.",
+        st: "ok"
+      },
+      {
+        id: 105,
+        ownerId: "system",
+        cat: "auto",
+        brand: "Hyundai",
+        title: "The New Grandeur (GN7) 2.5 Gasoline 2WD Exclusive (26/10)",
+        img: DEF_IMG,
+        imgs: [DEF_IMG],
+        price: "40,900,000 Won",
+        priceKr: "40,900,000 Won (4,090만원)",
+        cipUz: "~$31,000", taxUz: "~$6,500",
+        cipKg: "~$30,500", taxKg: "~$3,200",
+        cipKz: "~$30,800", taxKz: "~$4,200",
+        cipTj: "~$31,100", taxTj: "~$3,200",
+        phone: "",
+        autoKm: "610 km",
+        fuel: "Benzin",
+        paint: "Skrinshotda ko‘rsatilmagan",
+        replaced: "Skrinshotda ko‘rsatilmagan",
+        addr: "Korea (Encar 162너8379)",
+        lat: 35.8252, lon: 128.7415,
+        desc: "#1인소유 #짧은Km #제조사AS, 보험이력 1건, 계약중 (26/10식, 27년형).",
+        st: "neg"
+      }
+    ];
+
     const SEED = [
-      { id: 1, ownerId: "system", cat: "auto", brand: "Kia", title: "Kia K5 2.0", img: DEF_IMG, price: "8,200,000 Won", phone: "+821000000000", autoKm: "112,000 km", fuel: "LPG", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Texnik holati yaxshi, ko‘rikdan o‘tgan.", st: "ok" },
+      ...ENCAR_AUTO_POSTS,
       { id: 2, ownerId: "system", cat: "used", title: "Kir yuvish mashinasi (ishlatilgan)", img: DEF_IMG, price: "120,000 Won", phone: "+821000000000", addr: "Daegu", lat: 35.8714, lon: 128.6014, desc: "Muammosiz ishlaydi, joyidan olib ketish mumkin.", st: "ok" },
       { id: 3, ownerId: "system", cat: "library", title: "Koreys tili lug‘ati va o‘quv qo‘llanma", img: DEF_IMG, price: "Bepul beraman", phone: "+821000000000", libType: "Bepul beraman", addr: "Gyeongsan", lat: 35.8252, lon: 128.7415, desc: "Til o‘rganayotganlarga bepul beriladi.", st: "ok" },
       { id: 4, ownerId: "system", cat: "jobs", title: "Ishlab chiqarish va qadoqlash", img: DEF_IMG, price: "2,850,000 Won", phone: "+821000000000", jobVisa: "Chet elliklar qabul qilinadi (E-9, H-2, F-4)", addr: "Geoje", lat: 34.8806, lon: 128.6217, desc: "Smenali ish tartibi, yotoq joy mavjud.", st: "ok" }
     ];
 
-    // Mustaqil YouTube navbati (boshqa bo'limlarga aloqasi yo'q)
     let ytQueue = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem("ki_yt_queue") || "null");
@@ -436,22 +628,12 @@
       ];
     })();
 
-    let ytIndex = 0;
-    let ytLoop = true;
-    let ytAutoNext = true;
-    let ytKeepAudio = true;
-    let ytActiveSession = false;
-
+    let ytIndex = 0, ytLoop = true, ytAutoNext = true, ytKeepAudio = true, ytActiveSession = false;
     let myLat = 35.8252, myLon = 128.7415;
     let posts = (() => {
-      try {
-        return JSON.parse(localStorage.getItem("ki_posts") || "null") || SEED;
-      } catch (_) {
-        return SEED;
-      }
+      try { return JSON.parse(localStorage.getItem("ki_posts") || "null") || SEED; } catch (_) { return SEED; }
     })();
 
-    // Har bir bo'lim mustaqil
     const sectionState = {
       all:     { q: "" },
       auto:    { q: "", brand: "all", fuel: "", kmMax: "" },
@@ -478,6 +660,17 @@
     let selectedImgs = [];
     let isSyncing = false;
     let lastRemoteSignature = "";
+    let detailImgs = [];
+    let detailImgIdx = 0;
+
+    function shiftDetailImg(step) {
+      if (!detailImgs.length) return;
+      detailImgIdx = (detailImgIdx + step + detailImgs.length) % detailImgs.length;
+      const imgEl = document.getElementById("detailGalImg");
+      const cntEl = document.getElementById("detailGalCount");
+      if (imgEl) imgEl.src = detailImgs[detailImgIdx];
+      if (cntEl) cntEl.textContent = `${detailImgIdx + 1} / ${detailImgs.length}`;
+    }
 
     function extractYtId(input) {
       if (!input) return "";
@@ -497,9 +690,7 @@
         navigator.mediaSession.metadata = new MediaMetadata({
           title: item.title || "Koreaish YouTube",
           artist: "Koreaish",
-          artwork: [
-            { src: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" }
-          ]
+          artwork: [{ src: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" }]
         });
         navigator.mediaSession.setActionHandler("nexttrack", () => playNextYt());
         navigator.mediaSession.setActionHandler("previoustrack", () => playPrevYt());
@@ -515,16 +706,11 @@
         nowEl.textContent = "Navbat bo‘sh";
         return;
       }
-      if (ytIndex < 0) ytIndex = 0;
-      if (ytIndex >= ytQueue.length) ytIndex = 0;
+      ytIndex = ((ytIndex % ytQueue.length) + ytQueue.length) % ytQueue.length;
       const item = ytQueue[ytIndex];
       nowEl.textContent = `▶️ ${item.title}`;
       updateMediaSession(item);
-
-      const loopParams = ytLoop
-        ? `&loop=1&playlist=${encodeURIComponent(item.id)}`
-        : "";
-
+      const loopParams = ytLoop ? `&loop=1&playlist=${encodeURIComponent(item.id)}` : "";
       const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1${loopParams}`;
       box.innerHTML = `<iframe id="ytIframe" src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       ytActiveSession = true;
@@ -540,11 +726,8 @@
 
     function playNextYt() {
       if (!ytQueue.length) return;
-      if (ytIndex + 1 < ytQueue.length) {
-        selectYtIndex(ytIndex + 1);
-      } else if (ytAutoNext || ytLoop) {
-        selectYtIndex(0);
-      }
+      if (ytIndex + 1 < ytQueue.length) selectYtIndex(ytIndex + 1);
+      else if (ytAutoNext || ytLoop) selectYtIndex(0);
     }
 
     function playPrevYt() {
@@ -610,9 +793,7 @@
       }
     }
 
-    function goToYtTab() {
-      selectCat("youtube");
-    }
+    function goToYtTab() { selectCat("youtube"); }
 
     function drawYtQueue() {
       const q = (sectionState.youtube.q || "").trim().toLowerCase();
@@ -636,20 +817,14 @@
       }).join("") : `<div class="box" style="text-align:center;color:#8b949e;">Video topilmadi</div>`;
     }
 
-    // Sahifa/oyna/ekran holati o'zgarganda ovozni to'xtatmaslikka urinish
     document.addEventListener("visibilitychange", () => {
-      if (ytActiveSession && ytKeepAudio) {
-        updateBgAudioBar();
-      }
+      if (ytActiveSession && ytKeepAudio) updateBgAudioBar();
     });
 
     function onSearchInput(val) {
       sectionState[curCat].q = val;
-      if (curCat === "youtube") {
-        drawYtQueue();
-      } else {
-        draw();
-      }
+      if (curCat === "youtube") drawYtQueue();
+      else draw();
     }
 
     function onAutoFilterChange() {
@@ -683,8 +858,7 @@
         document.getElementById("m").style.display === "block" ||
         document.getElementById("authModal").style.display === "block" ||
         document.getElementById("detailModal").style.display === "block";
-      const typingInSearch = active && active.id === "q";
-      return Boolean(modalOpen || typingInSearch);
+      return Boolean(modalOpen || (active && active.id === "q"));
     }
 
     function isSupabaseConfigured() {
@@ -698,17 +872,13 @@
     }
 
     function getSupabaseRestUrl(query = "") {
-      const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
-      const cleanTable = (SUPABASE_TABLE || "posts").trim();
-      return `${cleanUrl}/rest/v1/${cleanTable}${query}`;
+      return `${SUPABASE_URL.trim().replace(/\/+$/, "")}/rest/v1/${(SUPABASE_TABLE || "posts").trim()}${query}`;
     }
 
     function getSupabaseHeaders(extra = {}) {
       const key = SUPABASE_ANON_KEY.trim();
       const headers = { apikey: key, ...extra };
-      if (key.startsWith("eyJ")) {
-        headers.Authorization = `Bearer ${key}`;
-      }
+      if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
       return headers;
     }
 
@@ -743,7 +913,7 @@
         }
         setSyncStatus("Avtomatik yangilanish faol • Faqat muallif tahrirlay oladi");
       } catch (err) {
-        setSyncStatus(`Baza ulanmadi (${err && err.message ? err.message : "tarmoq"}) — SQL jadvalni tekshiring`);
+        setSyncStatus(`Lokal rejim • Baza ulanmadi (${err && err.message ? err.message : "tarmoq"})`);
       } finally {
         clearTimeout(timer);
         isSyncing = false;
@@ -759,23 +929,17 @@
         const url = isUpdate
           ? getSupabaseRestUrl(`?id=eq.${encodeURIComponent(item.id)}&ownerId=eq.${encodeURIComponent(MY_UID)}`)
           : getSupabaseRestUrl("");
-
         const res = await fetch(url, {
           method: isUpdate ? "PATCH" : "POST",
           signal: ctrl.signal,
-          headers: getSupabaseHeaders({
-            "Content-Type": "application/json",
-            Prefer: "return=minimal"
-          }),
+          headers: getSupabaseHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
           body: JSON.stringify(item)
         });
         if (res.ok) {
           lastRemoteSignature = "";
           await syncSupabase(true);
         }
-      } catch (_) {} finally {
-        clearTimeout(timer);
-      }
+      } catch (_) {} finally { clearTimeout(timer); }
     }
 
     async function updatePostInSupabase(item) {
@@ -788,10 +952,7 @@
           {
             method: "PATCH",
             signal: ctrl.signal,
-            headers: getSupabaseHeaders({
-              "Content-Type": "application/json",
-              Prefer: "return=minimal"
-            }),
+            headers: getSupabaseHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
             body: JSON.stringify({ st: item.st })
           }
         );
@@ -799,9 +960,7 @@
           lastRemoteSignature = "";
           await syncSupabase(true);
         }
-      } catch (_) {} finally {
-        clearTimeout(timer);
-      }
+      } catch (_) {} finally { clearTimeout(timer); }
     }
 
     async function deleteFromSupabase(id) {
@@ -811,19 +970,13 @@
       try {
         const res = await fetch(
           getSupabaseRestUrl(`?id=eq.${encodeURIComponent(id)}&ownerId=eq.${encodeURIComponent(MY_UID)}`),
-          {
-            method: "DELETE",
-            signal: ctrl.signal,
-            headers: getSupabaseHeaders()
-          }
+          { method: "DELETE", signal: ctrl.signal, headers: getSupabaseHeaders() }
         );
         if (res.ok) {
           lastRemoteSignature = "";
           await syncSupabase(true);
         }
-      } catch (_) {} finally {
-        clearTimeout(timer);
-      }
+      } catch (_) {} finally { clearTimeout(timer); }
     }
 
     function getStatusBadge(st) {
@@ -833,6 +986,9 @@
     }
 
     function getContactHtml(post) {
+      if (post && post.cat === "auto") {
+        return `<a class="b-blue" href="https://t.me/ONE_EXP0" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ Bog‘lanish (@ONE_EXP0)</a>`;
+      }
       const registered = isRegistered();
       const cleanPhone = normalizePhone(post.phone || "");
       if (!registered) {
@@ -841,7 +997,7 @@
       if (cleanPhone) {
         return `<a class="b-call" href="tel:${cleanPhone}" onclick="event.stopPropagation()">📞 Qo‘ng‘iroq</a><a class="b-blue" href="sms:${cleanPhone}" onclick="event.stopPropagation()">💬 SMS</a>`;
       }
-      return `<a class="b-blue" href="https://t.me/Korea_avtoo_bot" target="_blank" rel="noopener" onclick="event.stopPropagation()">Bog‘lanish</a>`;
+      return `<a class="b-blue" href="https://t.me/ONE_EXP0" target="_blank" rel="noopener" onclick="event.stopPropagation()">Bog‘lanish</a>`;
     }
 
     function toggleDotsMenu(ev) {
@@ -860,8 +1016,6 @@
       if (!p) return;
       activeDetailId = id;
       const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
-      const registered = isRegistered();
-      const cleanPhone = normalizePhone(p.phone || "");
       const isAuthor = canManage(p);
 
       const ownerDotsHtml = isAuthor ? `
@@ -878,9 +1032,53 @@
         <button class="b-sec" type="button" onclick="closeDetailModal()">✕</button>
       `;
 
-      const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
-        ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
-        : "";
+      if (p.cat === "auto") {
+        detailImgs = Array.isArray(p.imgs) && p.imgs.length ? p.imgs : [p.img || DEF_IMG];
+        detailImgIdx = 0;
+
+        document.getElementById("detailBody").innerHTML = `
+          <div class="auto-gallery">
+            <img id="detailGalImg" src="${detailImgs[0]}" alt="${p.title}" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
+            <div class="plate-mask">ONEEXPO</div>
+            ${detailImgs.length > 1 ? `
+              <button class="gal-btn gal-prev" type="button" onclick="shiftDetailImg(-1)">‹</button>
+              <button class="gal-btn gal-next" type="button" onclick="shiftDetailImg(1)">›</button>
+              <div class="gal-count" id="detailGalCount">1 / ${detailImgs.length}</div>
+            ` : ""}
+          </div>
+          <div class="row">
+            <div class="t" style="font-size:17px;">${p.title}</div>
+            ${getStatusBadge(p.st)}
+          </div>
+          <div class="price-box">
+            <div class="price-kr">
+              <span>🇰🇷 Koreyadagi narxi</span>
+              <span>${p.priceKr || p.price || "—"}</span>
+            </div>
+            <div class="cip-row cip-head">
+              <span>Manzil</span><span>CIP narxi</span><span style="text-align:right;">Rastamojka (taxm.)</span>
+            </div>
+            <div class="cip-row"><span>🇺🇿 Toshkent</span><span class="cip-val">${p.cipUz || "—"}</span><span class="cip-tax">${p.taxUz || "—"}</span></div>
+            <div class="cip-row"><span>🇰🇬 Qirg‘iziston</span><span class="cip-val">${p.cipKg || "—"}</span><span class="cip-tax">${p.taxKg || "—"}</span></div>
+            <div class="cip-row"><span>🇰🇿 Qozog‘iston</span><span class="cip-val">${p.cipKz || "—"}</span><span class="cip-tax">${p.taxKz || "—"}</span></div>
+            <div class="cip-row"><span>🇹🇯 Tojikiston</span><span class="cip-val">${p.cipTj || "—"}</span><span class="cip-tax">${p.taxTj || "—"}</span></div>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-item"><span class="spec-lbl">Yoqilg‘i</span><b>${p.fuel || "—"}</b></div>
+            <div class="spec-item"><span class="spec-lbl">Probeg</span><b>${p.autoKm || "—"}</b></div>
+            <div class="spec-item"><span class="spec-lbl">Kraska</span><b>${p.paint || "Ko‘rsatilmagan"}</b></div>
+            <div class="spec-item"><span class="spec-lbl">Almashgan</span><b>${p.replaced || "Yo‘q / Ko‘rsatilmagan"}</b></div>
+          </div>
+          <div class="meta">📍 ${p.addr} • <b>${d} km</b></div>
+          <div class="detail-desc">${p.desc}</div>
+          <div class="act">${getContactHtml(p)}</div>
+        `;
+        document.getElementById("detailModal").style.display = "block";
+        return;
+      }
+
+      const registered = isRegistered();
+      const cleanPhone = normalizePhone(p.phone || "");
       const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
 
       document.getElementById("detailBody").innerHTML = `
@@ -893,16 +1091,12 @@
         <div class="meta">
           📍 ${p.addr} • <b>${d} km</b><br/>
           ${phoneLine}
-          ${autoLine}
           ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
           ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
         </div>
         <div class="detail-desc">${p.desc}</div>
-        <div class="act">
-          ${getContactHtml(p)}
-        </div>
+        <div class="act">${getContactHtml(p)}</div>
       `;
-
       document.getElementById("detailModal").style.display = "block";
     }
 
@@ -936,8 +1130,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", 0.72));
           };
           img.onerror = () => resolve(DEF_IMG);
@@ -949,7 +1142,7 @@
     }
 
     async function onPickFiles(e) {
-      const files = Array.from(e.target.files || []).slice(0, 4);
+      const files = Array.from(e.target.files || []).slice(0, 6);
       if (!files.length) return;
       selectedImgs = await Promise.all(files.map(compressFile));
       renderPreview();
@@ -963,20 +1156,13 @@
       document.getElementById("imgFiles").value = "";
       document.getElementById("imgPreview").innerHTML = "";
       document.getElementById("locHint").textContent = "";
-      if (curUser && curUser.phone) {
-        document.getElementById("contactPhone").value = curUser.phone;
-      }
-      if (curCat !== "all" && curCat !== "youtube") {
-        document.getElementById("cat").value = curCat;
-      }
+      if (curUser && curUser.phone) document.getElementById("contactPhone").value = curUser.phone;
+      if (curCat !== "all" && curCat !== "youtube") document.getElementById("cat").value = curCat;
       toggleSub();
     }
 
     function openAddModal() {
-      if (!isRegistered()) {
-        openAuthModal();
-        return;
-      }
+      if (!isRegistered()) { openAuthModal(); return; }
       editingId = null;
       resetPostForm();
       document.getElementById("mTitle").textContent = "Yangi e'lon qo‘shish";
@@ -1002,6 +1188,17 @@
       document.getElementById("brand").value = p.brand || "";
       document.getElementById("autoKm").value = p.autoKm || "";
       document.getElementById("autoFuel").value = p.fuel || "";
+      document.getElementById("autoPaint").value = p.paint || "";
+      document.getElementById("autoReplaced").value = p.replaced || "";
+      document.getElementById("priceKr").value = p.priceKr || "";
+      document.getElementById("cipUz").value = p.cipUz || "";
+      document.getElementById("taxUz").value = p.taxUz || "";
+      document.getElementById("cipKg").value = p.cipKg || "";
+      document.getElementById("taxKg").value = p.taxKg || "";
+      document.getElementById("cipKz").value = p.cipKz || "";
+      document.getElementById("taxKz").value = p.taxKz || "";
+      document.getElementById("cipTj").value = p.cipTj || "";
+      document.getElementById("taxTj").value = p.taxTj || "";
       document.getElementById("libType").value = p.libType || "Bepul beraman";
       document.getElementById("jobVisa").value = p.jobVisa || "";
       document.getElementById("addr").value = p.addr || "";
@@ -1023,14 +1220,7 @@
         if (!res.ok) throw new Error("Geocode HTTP error");
         const data = await res.json();
         const addr = data && data.address ? data.address : {};
-        const place =
-          addr.city ||
-          addr.town ||
-          addr.county ||
-          addr.borough ||
-          addr.state ||
-          data.name ||
-          "";
+        const place = addr.city || addr.town || addr.county || addr.borough || addr.state || data.name || "";
         return place.replace(/\s+(si|gun|gu|do)$/i, "").trim();
       } catch (_) {
         return "";
@@ -1038,8 +1228,7 @@
     }
 
     function detectNearestCityFallback(lat, lon) {
-      let bestCity = "Gyeongsan";
-      let bestDist = Infinity;
+      let bestCity = "Gyeongsan", bestDist = Infinity;
       for (const [name, [cLat, cLon]] of Object.entries(CITY_COORDS)) {
         const d = kmDist(lat, lon, cLat, cLon);
         if (d < bestDist) {
@@ -1059,8 +1248,7 @@
       }
       hint.textContent = "Manzil aniqlanmoqda...";
       navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
+        const lat = pos.coords.latitude, lon = pos.coords.longitude;
         modalGpsCoords = [lat, lon];
         const geoName = await reverseGeocodeKorea(lat, lon);
         const finalName = geoName || detectNearestCityFallback(lat, lon);
@@ -1092,18 +1280,13 @@
       const addr = document.getElementById("addr").value.trim();
       const phone = normalizePhone(document.getElementById("contactPhone").value) || (curUser && curUser.phone) || "";
       const existing = editingId ? posts.find(x => x.id === editingId) : null;
-
       if (existing && !canManage(existing)) {
         alert("Boshqa foydalanuvchi postini tahrirlash mumkin emas.");
         return;
       }
-
       const [lat, lon] = resolveCoords(addr, modalGpsCoords || (existing && existing.addr === addr ? [existing.lat, existing.lon] : null));
-
-      const isAuto = cat === "auto";
-      const isLib = cat === "library";
-      const isJob = cat === "jobs";
-      const finalImg = selectedImgs[0] || currentEditImg || DEF_IMG;
+      const isAuto = cat === "auto", isLib = cat === "library", isJob = cat === "jobs";
+      const imgs = selectedImgs.length ? selectedImgs : (existing && Array.isArray(existing.imgs) ? existing.imgs : [currentEditImg || DEF_IMG]);
 
       const itemData = {
         id: existing ? existing.id : Date.now(),
@@ -1111,25 +1294,32 @@
         cat,
         brand: isAuto ? (document.getElementById("brand").value.trim() || "Boshqa") : "",
         title: document.getElementById("title").value.trim(),
-        img: finalImg,
+        img: imgs[0] || DEF_IMG,
+        imgs,
         price: document.getElementById("price").value.trim(),
+        priceKr: isAuto ? document.getElementById("priceKr").value.trim() : "",
+        cipUz: isAuto ? document.getElementById("cipUz").value.trim() : "",
+        taxUz: isAuto ? document.getElementById("taxUz").value.trim() : "",
+        cipKg: isAuto ? document.getElementById("cipKg").value.trim() : "",
+        taxKg: isAuto ? document.getElementById("taxKg").value.trim() : "",
+        cipKz: isAuto ? document.getElementById("cipKz").value.trim() : "",
+        taxKz: isAuto ? document.getElementById("taxKz").value.trim() : "",
+        cipTj: isAuto ? document.getElementById("cipTj").value.trim() : "",
+        taxTj: isAuto ? document.getElementById("taxTj").value.trim() : "",
         phone,
         autoKm: isAuto ? document.getElementById("autoKm").value.trim() : "",
         fuel: isAuto ? document.getElementById("autoFuel").value : "",
+        paint: isAuto ? document.getElementById("autoPaint").value.trim() : "",
+        replaced: isAuto ? document.getElementById("autoReplaced").value.trim() : "",
         libType: isLib ? document.getElementById("libType").value : "",
         jobVisa: isJob ? document.getElementById("jobVisa").value.trim() : "",
-        addr,
-        lat,
-        lon,
+        addr, lat, lon,
         desc: document.getElementById("desc").value.trim(),
         st: existing ? existing.st : "ok"
       };
 
-      if (editingId) {
-        posts = posts.map(x => x.id === editingId ? itemData : x);
-      } else {
-        posts.unshift(itemData);
-      }
+      if (editingId) posts = posts.map(x => x.id === editingId ? itemData : x);
+      else posts.unshift(itemData);
 
       saveLocal();
       closeM();
@@ -1176,9 +1366,9 @@
       const q = (state.q || "").trim().toLowerCase();
       const registered = isRegistered();
 
-      document.getElementById("cats").innerHTML = CATS.map(c => {
-        return `<button class="chip ${curCat === c.id ? "active" : ""}" type="button" onclick="selectCat('${c.id}')">${c.n}</button>`;
-      }).join("");
+      document.getElementById("cats").innerHTML = CATS.map(c =>
+        `<button class="chip ${curCat === c.id ? "active" : ""}" type="button" onclick="selectCat('${c.id}')">${c.n}</button>`
+      ).join("");
 
       const autoBox = document.getElementById("autoSectionFilters");
       const listEl = document.getElementById("list");
@@ -1190,9 +1380,7 @@
         listEl.style.display = "none";
         ytEl.style.display = "block";
         fabEl.style.display = "none";
-        if (!ytActiveSession && ytQueue.length) {
-          renderYtIframe();
-        }
+        if (!ytActiveSession && ytQueue.length) renderYtIframe();
         drawYtQueue();
         updateBgAudioBar();
         return;
@@ -1215,21 +1403,17 @@
 
       const items = posts.filter(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
-
         if (curCat !== "all" && p.cat !== curCat) return false;
-
         if (curCat === "auto") {
           const { brand, fuel, kmMax } = sectionState.auto;
           if (brand !== "all" && p.brand !== brand) return false;
           if (fuel && p.fuel !== fuel) return false;
           if (kmMax && d > Number(kmMax)) return false;
         }
-
         if (q) {
           const haystack = `${p.title} ${p.brand || ""} ${p.addr} ${p.desc} ${p.jobVisa || ""} ${p.libType || ""}`.toLowerCase();
           if (!haystack.includes(q)) return false;
         }
-
         return true;
       });
 
@@ -1239,17 +1423,25 @@
           ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
           : "";
         const cleanPhone = normalizePhone(p.phone || "");
-        const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
+        const phoneLine = p.cat !== "auto" && registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
+        const plateBadge = p.cat === "auto" ? `<div class="plate-mask">ONEEXPO</div>` : "";
+        const galCount = p.cat === "auto" && Array.isArray(p.imgs) && p.imgs.length > 1
+          ? `<div class="gal-count">1 / ${p.imgs.length}</div>`
+          : "";
 
         return `
           <div class="card" onclick="openDetailModal(${p.id})">
-            <img src="${p.img || DEF_IMG}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
+            <div class="card-img-wrap">
+              <img src="${p.img || DEF_IMG}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
+              ${plateBadge}
+              ${galCount}
+            </div>
             <div class="card-b">
               <div class="row">
                 <div class="t">${p.title}</div>
                 ${getStatusBadge(p.st)}
               </div>
-              <div class="pr">${p.price}</div>
+              <div class="pr">${p.cat === "auto" && p.priceKr ? p.priceKr : p.price}</div>
               <div class="meta">
                 📍 ${p.addr} • <b>${d} km</b><br/>
                 ${phoneLine}
@@ -1258,9 +1450,7 @@
                 ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
                 📝 ${p.desc}
               </div>
-              <div class="act">
-                ${getContactHtml(p)}
-              </div>
+              <div class="act">${getContactHtml(p)}</div>
             </div>
           </div>
         `;
