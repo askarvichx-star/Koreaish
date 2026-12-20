@@ -7,35 +7,21 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 130px; }
+    body { background: #0d1117; color: #f0f6fc; padding: 14px 12px 135px; }
     .wrap { max-width: 720px; margin: 0 auto; }
 
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .logo { font-size: 22px; font-weight: 900; color: #e3b341; }
     .auth-btn { background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .auth-btn.ok { border-color: #2ea043; color: #3fb950; }
-
-    .sync-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: flex-start; align-items: center; }
+    .sync-bar { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
     .fab-add {
-      position: fixed;
-      bottom: 84px;
-      right: 16px;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
-      color: #fff;
-      border: none;
-      font-size: 28px;
-      font-weight: 300;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
-      cursor: pointer;
-      z-index: 85;
-      line-height: 1;
+      position: fixed; bottom: 84px; right: 16px; width: 54px; height: 54px;
+      border-radius: 50%; background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+      color: #fff; border: none; font-size: 28px; font-weight: 300;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55); cursor: pointer; z-index: 85; line-height: 1;
     }
     .fab-add:active { transform: scale(0.95); }
 
@@ -52,7 +38,7 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; cursor: pointer; transition: border-color .15s; }
     .card:hover { border-color: #484f58; }
-    .card-img-wrap { position: relative; width: 100%; height: 190px; background: #111827; overflow: hidden; }
+    .card-img-wrap { position: relative; width: 100%; height: 195px; background: #111827; overflow: hidden; }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-b { padding: 12px; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
@@ -64,6 +50,8 @@
     .s-sold { background: rgba(248,81,73,.18); color: #f85149; }
 
     .pr { font-size: 15px; font-weight: 800; color: #e3b341; margin-bottom: 6px; }
+    .plain-prices { font-size: 13px; line-height: 1.65; color: #e6edf3; margin: 6px 0 8px; }
+    .plain-prices .kr-line { font-size: 15px; font-weight: 900; color: #e3b341; margin-bottom: 4px; }
     .meta { font-size: 12px; color: #8b949e; line-height: 1.55; margin-bottom: 10px; }
 
     .act { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -78,9 +66,6 @@
     .gal-prev { left: 8px; }
     .gal-next { right: 8px; }
     .gal-count { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.72); color: #e3b341; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
-
-    .plain-prices { font-size: 13px; line-height: 1.65; color: #e6edf3; margin: 6px 0 8px; }
-    .plain-prices .kr-line { font-size: 15px; font-weight: 900; color: #e3b341; margin-bottom: 4px; }
 
     #ytSection { display: none; }
     .yt-stage { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
@@ -99,20 +84,10 @@
     .yt-sub { font-size: 11px; color: #8b949e; margin-top: 3px; }
 
     .bg-audio-bar {
-      display: none;
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      background: #161b22;
-      border: 1px solid #e3b341;
-      border-radius: 14px;
-      padding: 8px 10px;
-      z-index: 95;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.7);
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: none; position: fixed; left: 10px; right: 10px; bottom: 10px;
+      background: #161b22; border: 1px solid #e3b341; border-radius: 14px;
+      padding: 8px 10px; z-index: 95; box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+      align-items: center; justify-content: space-between; gap: 8px;
     }
     .bg-audio-bar.show { display: flex; }
     .bg-audio-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer; }
@@ -292,32 +267,32 @@
           </select>
 
           <label>Kraska (bo‘yalgan joylar)</label>
-          <input class="inp" id="autoPaint" placeholder="Masalan: Toza" />
+          <input class="inp" id="autoPaint" placeholder="Masalan: —" />
           <label>Almashgan detallar</label>
-          <input class="inp" id="autoReplaced" placeholder="Masalan: Yo‘q" />
+          <input class="inp" id="autoReplaced" placeholder="Masalan: —" />
 
           <label>🇰🇷 Koreyadagi narxi ($)</label>
           <input class="inp" id="priceKr" placeholder="Masalan: ~$28,650" />
 
-          <label>🇺🇿 Toshkent CIP / Taxminiy rastamojka</label>
+          <label>🇺🇿 Toshkent CIP / Taxminiy rastamojka (CIPdan tashqari)</label>
           <div class="grid2">
             <input class="inp" id="cipUz" placeholder="CIP: ~$30,700" />
             <input class="inp" id="taxUz" placeholder="Rastamojka: ~$14,000 – $16,500" />
           </div>
 
-          <label>🇰🇬 Qirg‘iziston CIP / Taxminiy rastamojka</label>
+          <label>🇰🇬 Qirg‘iziston CIP / Taxminiy rastamojka (CIPdan tashqari)</label>
           <div class="grid2">
             <input class="inp" id="cipKg" placeholder="CIP: ~$30,200" />
             <input class="inp" id="taxKg" placeholder="Rastamojka: ~$3,500 – $4,800" />
           </div>
 
-          <label>🇰🇿 Qozog‘iston CIP / Taxminiy rastamojka</label>
+          <label>🇰🇿 Qozog‘iston CIP / Taxminiy rastamojka (CIPdan tashqari)</label>
           <div class="grid2">
             <input class="inp" id="cipKz" placeholder="CIP: ~$30,500" />
             <input class="inp" id="taxKz" placeholder="Rastamojka: ~$4,500 – $6,000" />
           </div>
 
-          <label>🇹🇯 Tojikiston CIP / Taxminiy rastamojka</label>
+          <label>🇹🇯 Tojikiston CIP / Taxminiy rastamojka (CIPdan tashqari)</label>
           <div class="grid2">
             <input class="inp" id="cipTj" placeholder="CIP: ~$30,800" />
             <input class="inp" id="taxTj" placeholder="Rastamojka: ~$3,200 – $4,200" />
@@ -340,7 +315,7 @@
 
         <label>Manzil (yozing yoki bir bosishda aniqlang)</label>
         <div style="display:flex;gap:6px;">
-          <input class="inp" id="addr" required placeholder="Masalan: Gimcheon, Gyeongsan, Daegu..." />
+          <input class="inp" id="addr" required placeholder="Masalan: Korea (Encar 162너8379)" />
           <button class="b-sec" type="button" onclick="getPostGps()">📍 Aniqlash</button>
         </div>
         <div class="loc-hint" id="locHint"></div>
@@ -434,8 +409,8 @@
     }
 
     function makePlaceholderSvg(label) {
-      const safe = String(label || "ONEEXPO").replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#161b22"/><text x="400" y="215" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="34" font-weight="bold">ONEEXPO</text><text x="400" y="255" dominant-baseline="middle" text-anchor="middle" fill="#8b949e" font-family="sans-serif" font-size="18">${safe}</text></svg>`;
+      const safe = String(label || "Koreaish").replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#161b22"/><text x="400" y="225" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="28" font-weight="bold">${safe}</text></svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
@@ -513,10 +488,10 @@
         imgs: [makePlaceholderSvg("Palisade 3.8 • ~$22,750")],
         price: "~$22,750",
         priceKr: "~$22,750",
-        cipUz: "~$24,800", taxUz: "~$16,000 – $19,500",
-        cipKg: "~$24,300", taxKg: "~$4,800 – $6,500",
-        cipKz: "~$24,600", taxKz: "~$5,800 – $7,800",
-        cipTj: "~$24,900", taxTj: "~$4,000 – $5,200",
+        cipUz: "~$24,800", taxUz: "~$16,000 – $20,000",
+        cipKg: "~$24,300", taxKg: "~$4,800 – $6,800",
+        cipKz: "~$24,600", taxKz: "~$5,800 – $8,000",
+        cipTj: "~$24,900", taxTj: "~$4,000 – $5,500",
         phone: "",
         autoKm: "77,451 km",
         fuel: "Benzin",
@@ -525,7 +500,7 @@
         addr: "Korea (Encar 130하2302)",
         lat: 35.8252, lon: 128.7415,
         desc: "23/10식 (24년형)",
-        st: "ok"
+        st: "sold"
       },
       {
         id: 104,
@@ -636,7 +611,7 @@
     let detailImgs = [];
     let detailImgIdx = 0;
 
-    function safeImgSrc(src, fallbackLabel = "ONEEXPO") {
+    function safeImgSrc(src, fallbackLabel = "Koreaish") {
       if (typeof src === "string" && (src.startsWith("data:image/") || src.startsWith("https://") || src.startsWith("http://"))) {
         return src;
       }
