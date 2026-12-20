@@ -52,7 +52,7 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; cursor: pointer; transition: border-color .15s; }
     .card:hover { border-color: #484f58; }
-    .card-img-wrap { position: relative; width: 100%; height: 190px; background: #080b10; overflow: hidden; }
+    .card-img-wrap { position: relative; width: 100%; height: 190px; background: #111827; overflow: hidden; }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-b { padding: 12px; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
@@ -72,46 +72,16 @@
     .b-lock { flex: 1; background: rgba(227,179,65,.14); color: #e3b341; border: 1px solid rgba(227,179,65,.35); text-align: center; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 140px; }
     .b-sec { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    /* Avto galereya (rasmlar bitta rasm orqasida) */
-    .auto-gallery { position: relative; width: 100%; margin-bottom: 12px; border-radius: 12px; overflow: hidden; background: #080b10; }
+    .auto-gallery { position: relative; width: 100%; margin-bottom: 12px; border-radius: 12px; overflow: hidden; background: #111827; }
     .auto-gallery img { width: 100%; height: 260px; object-fit: cover; display: block; }
     .gal-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.65); color: #fff; border: 1px solid #30363d; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .gal-prev { left: 8px; }
     .gal-next { right: 8px; }
     .gal-count { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.72); color: #e3b341; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
 
-    /* ONEEXPO raqam yopish belgisi */
-    .plate-mask {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #000;
-      color: #fff;
-      border: 1px solid #333;
-      padding: 3px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      pointer-events: none;
-    }
+    .plain-prices { font-size: 13px; line-height: 1.65; color: #e6edf3; margin: 6px 0 8px; }
+    .plain-prices .kr-line { font-size: 15px; font-weight: 900; color: #e3b341; margin-bottom: 4px; }
 
-    /* Narxlar va CIP jadvali */
-    .price-box { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
-    .price-kr { font-size: 16px; font-weight: 900; color: #e3b341; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .cip-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; font-size: 12px; padding: 5px 0; border-bottom: 1px dashed #21262d; align-items: center; }
-    .cip-row:last-child { border-bottom: none; }
-    .cip-head { color: #8b949e; font-weight: 700; font-size: 11px; }
-    .cip-val { color: #3fb950; font-weight: 800; }
-    .cip-tax { color: #d29922; font-weight: 700; text-align: right; }
-
-    /* Holat va kraska ma'lumotlari */
-    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .spec-item { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 7px 9px; font-size: 12px; }
-    .spec-lbl { color: #8b949e; font-size: 10px; display: block; margin-bottom: 2px; }
-
-    /* Mustaqil YouTube bo'limi */
     #ytSection { display: none; }
     .yt-stage { background: #161b22; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
     .yt-frame-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #05070a; }
@@ -128,7 +98,6 @@
     .yt-title { font-size: 13px; font-weight: 800; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .yt-sub { font-size: 11px; color: #8b949e; margin-top: 3px; }
 
-    /* Pastki fon ovoz mini-pleyeri */
     .bg-audio-bar {
       display: none;
       position: fixed;
@@ -170,8 +139,7 @@
     .dots-item:hover { background: #161b22; }
     .dots-item.danger { color: #ff7b72; }
     .dots-item.danger:hover { background: rgba(248,81,73,.14); }
-    .detail-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #080b10; display: block; }
-    .detail-desc { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 12px; font-size: 13px; color: #e6edf3; line-height: 1.6; margin-bottom: 12px; white-space: pre-wrap; }
+    .detail-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #111827; display: block; }
   </style>
 </head>
 <body>
@@ -189,7 +157,6 @@
       <input class="inp" id="q" type="text" placeholder="Qidirish..." oninput="onSearchInput(this.value)" />
       <div class="chips" id="cats"></div>
 
-      <!-- Faqat Avto bo'limi uchun mustaqil filtrlar -->
       <div id="autoSectionFilters" style="display:none;margin-top:6px;">
         <div class="chips" id="brands"></div>
         <div class="grid2">
@@ -211,10 +178,8 @@
       </div>
     </div>
 
-    <!-- E'lonlar ro'yxati -->
     <div id="list"></div>
 
-    <!-- Mustaqil YouTube bo'limi -->
     <div id="ytSection">
       <div class="box">
         <div style="font-size:13px;font-weight:800;color:#e3b341;margin-bottom:6px;">YouTube havola yoki ID qo‘shish</div>
@@ -241,7 +206,6 @@
     </div>
   </div>
 
-  <!-- Pastki mini-pleyer -->
   <div class="bg-audio-bar" id="bgAudioBar">
     <div class="bg-audio-left" onclick="goToYtTab()">
       <span class="bg-audio-dot"></span>
@@ -300,23 +264,23 @@
         </select>
 
         <label>Sarlavha</label>
-        <input class="inp" id="title" required placeholder="Masalan: Kia EV3, Grandeur GN7 yoki TOPIK kitobi" />
+        <input class="inp" id="title" required placeholder="Masalan: Palisade HEV, Grandeur GN7 yoki kitob" />
 
-        <label for="imgFiles" class="pick-label">🖼️ Galereyadan rasm tanlash (bir nechta rasm mumkun)</label>
+        <label for="imgFiles" class="pick-label">🖼️ Galereyadan rasm tanlash</label>
         <input type="file" id="imgFiles" accept="image/*" multiple style="position:absolute;left:-9999px;opacity:0;" onchange="onPickFiles(event)" />
         <div class="preview-box" id="imgPreview"></div>
 
         <label>Narx yoki shart</label>
-        <input class="inp" id="price" required placeholder="Masalan: 38,500,000 Won yoki Bepul" />
+        <input class="inp" id="price" required placeholder="Masalan: ~$35,500 yoki Bepul" />
 
         <label>Aloqa telefon raqami</label>
         <input class="inp" id="contactPhone" type="tel" required placeholder="Masalan: +82 10-1234-5678" />
 
         <div id="fAuto">
           <label>Marka va model</label>
-          <input class="inp" id="brand" placeholder="Masalan: Hyundai / Kia" />
+          <input class="inp" id="brand" placeholder="Masalan: Hyundai" />
           <label>Bosib o‘tgan masofa (km)</label>
-          <input class="inp" id="autoKm" placeholder="Masalan: 15,200 km" />
+          <input class="inp" id="autoKm" placeholder="Masalan: 21,696 km" />
           <label>Yoqilg‘i turi</label>
           <select class="sel" id="autoFuel">
             <option value="">Tanlanmagan</option>
@@ -328,34 +292,34 @@
           </select>
 
           <label>Kraska (bo‘yalgan joylar)</label>
-          <input class="inp" id="autoPaint" placeholder="Masalan: Toza / Old kapot kraska" />
+          <input class="inp" id="autoPaint" placeholder="Masalan: Toza" />
           <label>Almashgan detallar</label>
-          <input class="inp" id="autoReplaced" placeholder="Masalan: Yo‘q / O‘ng krilo almashgan" />
+          <input class="inp" id="autoReplaced" placeholder="Masalan: Yo‘q" />
 
-          <label>🇰🇷 Koreyadagi narxi (eng tepada)</label>
-          <input class="inp" id="priceKr" placeholder="Masalan: 50,700,000 Won" />
+          <label>🇰🇷 Koreyadagi narxi ($)</label>
+          <input class="inp" id="priceKr" placeholder="Masalan: ~$35,500" />
 
           <label>🇺🇿 Toshkent CIP / Taxminiy rastamojka</label>
           <div class="grid2">
-            <input class="inp" id="cipUz" placeholder="CIP: ~$38,200" />
+            <input class="inp" id="cipUz" placeholder="CIP: ~$37,500" />
             <input class="inp" id="taxUz" placeholder="Rastamojka: ~$4,500" />
           </div>
 
           <label>🇰🇬 Qirg‘iziston CIP / Taxminiy rastamojka</label>
           <div class="grid2">
-            <input class="inp" id="cipKg" placeholder="CIP: ~$37,700" />
+            <input class="inp" id="cipKg" placeholder="CIP: ~$37,000" />
             <input class="inp" id="taxKg" placeholder="Rastamojka: ~$3,200" />
           </div>
 
           <label>🇰🇿 Qozog‘iston CIP / Taxminiy rastamojka</label>
           <div class="grid2">
-            <input class="inp" id="cipKz" placeholder="CIP: ~$38,000" />
+            <input class="inp" id="cipKz" placeholder="CIP: ~$37,300" />
             <input class="inp" id="taxKz" placeholder="Rastamojka: ~$4,200" />
           </div>
 
           <label>🇹🇯 Tojikiston CIP / Taxminiy rastamojka</label>
           <div class="grid2">
-            <input class="inp" id="cipTj" placeholder="CIP: ~$38,300" />
+            <input class="inp" id="cipTj" placeholder="CIP: ~$37,600" />
             <input class="inp" id="taxTj" placeholder="Rastamojka: ~$3,200" />
           </div>
         </div>
@@ -469,9 +433,13 @@
       draw();
     }
 
-    const DEF_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#161b22"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="26" font-weight="bold">ONEEXPO</text></svg>`
-    );
+    function makePlaceholderSvg(label) {
+      const safe = String(label || "ONEEXPO").replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#161b22"/><text x="400" y="215" dominant-baseline="middle" text-anchor="middle" fill="#e3b341" font-family="sans-serif" font-size="34" font-weight="bold">ONEEXPO</text><text x="400" y="255" dominant-baseline="middle" text-anchor="middle" fill="#8b949e" font-family="sans-serif" font-size="18">${safe}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const DEF_IMG = makePlaceholderSvg("Koreaish Auto");
 
     const CITY_COORDS = {
       gyeongsan: [35.8252, 128.7415],
@@ -493,22 +461,22 @@
         cat: "auto",
         brand: "Hyundai",
         title: "Staria L3.5 Tourer 9-seater Modern (23/04)",
-        img: DEF_IMG,
-        imgs: [DEF_IMG],
-        price: "Koreya narxi kiritilmagan",
-        priceKr: "Skrinshotda ko‘rinmagan",
-        cipUz: "—", taxUz: "LPG 3.5L (yuqori)",
-        cipKg: "—", taxKg: "YeOII tarifi",
-        cipKz: "—", taxKz: "YeOII tarifi",
-        cipTj: "—", taxTj: "3.5L bo‘yicha",
+        img: makePlaceholderSvg("Staria L3.5 LPG • 388누3292"),
+        imgs: [makePlaceholderSvg("Staria L3.5 LPG • 388누3292")],
+        price: "— ($)",
+        priceKr: "— ($)",
+        cipUz: "—", taxUz: "LPG 3.5L (taxm. yuqori)",
+        cipKg: "—", taxKg: "YeOII tarifi (taxm.)",
+        cipKz: "—", taxKz: "YeOII tarifi (taxm.)",
+        cipTj: "—", taxTj: "3.5L bo‘yicha (taxm.)",
         phone: "",
         autoKm: "16,105 km",
         fuel: "LPG",
-        paint: "Skrinshotda ko‘rsatilmagan",
-        replaced: "Skrinshotda ko‘rsatilmagan",
+        paint: "—",
+        replaced: "—",
         addr: "Korea (Encar 388누3292)",
         lat: 35.8252, lon: 128.7415,
-        desc: "Encar 진단+ / Encar 믿고. Ramka avariyasiz tasdiqlangan (23/04식).",
+        desc: "23/04식",
         st: "ok"
       },
       {
@@ -517,22 +485,22 @@
         cat: "auto",
         brand: "Hyundai",
         title: "Palisade (LX3) HEV 2.5T 4WD 7-seater Prestige (25/12)",
-        img: DEF_IMG,
-        imgs: [DEF_IMG],
-        price: "50,700,000 Won",
-        priceKr: "50,700,000 Won (5,070만원)",
-        cipUz: "~$38,200", taxUz: "~$4,500",
-        cipKg: "~$37,700", taxKg: "~$3,200",
-        cipKz: "~$38,000", taxKz: "~$4,200",
-        cipTj: "~$38,300", taxTj: "~$3,200",
+        img: makePlaceholderSvg("Palisade HEV • ~$35,500"),
+        imgs: [makePlaceholderSvg("Palisade HEV • ~$35,500")],
+        price: "~$35,500",
+        priceKr: "~$35,500",
+        cipUz: "~$37,500", taxUz: "~$4,500",
+        cipKg: "~$37,000", taxKg: "~$3,200",
+        cipKz: "~$37,300", taxKz: "~$4,200",
+        cipTj: "~$37,600", taxTj: "~$3,200",
         phone: "",
         autoKm: "21,696 km",
         fuel: "Hybrid",
-        paint: "Skrinshotda ko‘rsatilmagan",
-        replaced: "Skrinshotda ko‘rsatilmagan",
+        paint: "—",
+        replaced: "—",
         addr: "Korea (Encar 364어2850)",
         lat: 35.8252, lon: 128.7415,
-        desc: "Encar 진단+ / Encar 믿고. 25/12식 (26년형), 가솔린+전기.",
+        desc: "25/12식 (26년형)",
         st: "ok"
       },
       {
@@ -541,22 +509,22 @@
         cat: "auto",
         brand: "Hyundai",
         title: "The New Palisade Gasoline 3.8 4WD Calligraphy (23/10)",
-        img: DEF_IMG,
-        imgs: [DEF_IMG],
-        price: "32,500,000 Won",
-        priceKr: "32,500,000 Won (3,250만원)",
-        cipUz: "~$25,500", taxUz: "~$9,800",
-        cipKg: "~$25,000", taxKg: "~$4,500",
-        cipKz: "~$25,300", taxKz: "~$5,500",
-        cipTj: "~$25,600", taxTj: "~$4,500",
+        img: makePlaceholderSvg("Palisade 3.8 • ~$22,750"),
+        imgs: [makePlaceholderSvg("Palisade 3.8 • ~$22,750")],
+        price: "~$22,750",
+        priceKr: "~$22,750",
+        cipUz: "~$24,800", taxUz: "~$9,800",
+        cipKg: "~$24,300", taxKg: "~$4,500",
+        cipKz: "~$24,600", taxKz: "~$5,500",
+        cipTj: "~$24,900", taxTj: "~$4,500",
         phone: "",
         autoKm: "77,451 km",
         fuel: "Benzin",
-        paint: "Skrinshotda ko‘rsatilmagan",
-        replaced: "Skrinshotda ko‘rsatilmagan",
+        paint: "—",
+        replaced: "—",
         addr: "Korea (Encar 130하2302)",
         lat: 35.8252, lon: 128.7415,
-        desc: "Encar 진단++ / Encar 360°. Ramka avariyasiz tasdiqlangan (23/10식, 24년형).",
+        desc: "23/10식 (24년형)",
         st: "ok"
       },
       {
@@ -565,22 +533,22 @@
         cat: "auto",
         brand: "Hyundai",
         title: "The New Grandeur (GN7) 2.5 Gasoline 2WD Exclusive (26/07)",
-        img: DEF_IMG,
-        imgs: [DEF_IMG],
-        price: "42,950,000 Won",
-        priceKr: "42,950,000 Won (4,295만원)",
-        cipUz: "~$32,500", taxUz: "~$6,500",
-        cipKg: "~$32,000", taxKg: "~$3,200",
-        cipKz: "~$32,300", taxKz: "~$4,200",
-        cipTj: "~$32,600", taxTj: "~$3,200",
+        img: makePlaceholderSvg("Grandeur GN7 • ~$30,050"),
+        imgs: [makePlaceholderSvg("Grandeur GN7 • ~$30,050")],
+        price: "~$30,050",
+        priceKr: "~$30,050",
+        cipUz: "~$32,100", taxUz: "~$6,500",
+        cipKg: "~$31,600", taxKg: "~$3,200",
+        cipKz: "~$31,900", taxKz: "~$4,200",
+        cipTj: "~$32,200", taxTj: "~$3,200",
         phone: "",
         autoKm: "3,756 km",
         fuel: "Benzin",
-        paint: "Skrinshotda ko‘rsatilmagan",
-        replaced: "Skrinshotda ko‘rsatilmagan",
+        paint: "—",
+        replaced: "—",
         addr: "Korea (Encar 301어6806)",
         lat: 35.8252, lon: 128.7415,
-        desc: "Encar 진단. 26/07식 (27년형), 2.5 가솔린 2WD 익스클루시브.",
+        desc: "26/07식 (27년형)",
         st: "ok"
       },
       {
@@ -589,22 +557,22 @@
         cat: "auto",
         brand: "Hyundai",
         title: "The New Grandeur (GN7) 2.5 Gasoline 2WD Exclusive (26/10)",
-        img: DEF_IMG,
-        imgs: [DEF_IMG],
-        price: "40,900,000 Won",
-        priceKr: "40,900,000 Won (4,090만원)",
-        cipUz: "~$31,000", taxUz: "~$6,500",
-        cipKg: "~$30,500", taxKg: "~$3,200",
-        cipKz: "~$30,800", taxKz: "~$4,200",
-        cipTj: "~$31,100", taxTj: "~$3,200",
+        img: makePlaceholderSvg("Grandeur GN7 • ~$28,650"),
+        imgs: [makePlaceholderSvg("Grandeur GN7 • ~$28,650")],
+        price: "~$28,650",
+        priceKr: "~$28,650",
+        cipUz: "~$30,700", taxUz: "~$6,500",
+        cipKg: "~$30,200", taxKg: "~$3,200",
+        cipKz: "~$30,500", taxKz: "~$4,200",
+        cipTj: "~$30,800", taxTj: "~$3,200",
         phone: "",
         autoKm: "610 km",
         fuel: "Benzin",
-        paint: "Skrinshotda ko‘rsatilmagan",
-        replaced: "Skrinshotda ko‘rsatilmagan",
+        paint: "—",
+        replaced: "—",
         addr: "Korea (Encar 162너8379)",
         lat: 35.8252, lon: 128.7415,
-        desc: "#1인소유 #짧은Km #제조사AS, 보험이력 1건, 계약중 (26/10식, 27년형).",
+        desc: "26/10식 (27년형)",
         st: "neg"
       }
     ];
@@ -631,7 +599,12 @@
     let ytIndex = 0, ytLoop = true, ytAutoNext = true, ytKeepAudio = true, ytActiveSession = false;
     let myLat = 35.8252, myLon = 128.7415;
     let posts = (() => {
-      try { return JSON.parse(localStorage.getItem("ki_posts") || "null") || SEED; } catch (_) { return SEED; }
+      try {
+        const parsed = JSON.parse(localStorage.getItem("ki_posts") || "null");
+        return Array.isArray(parsed) && parsed.length ? parsed : SEED;
+      } catch (_) {
+        return SEED;
+      }
     })();
 
     const sectionState = {
@@ -663,12 +636,19 @@
     let detailImgs = [];
     let detailImgIdx = 0;
 
+    function safeImgSrc(src, fallbackLabel = "ONEEXPO") {
+      if (typeof src === "string" && (src.startsWith("data:image/") || src.startsWith("https://") || src.startsWith("http://"))) {
+        return src;
+      }
+      return makePlaceholderSvg(fallbackLabel);
+    }
+
     function shiftDetailImg(step) {
       if (!detailImgs.length) return;
       detailImgIdx = (detailImgIdx + step + detailImgs.length) % detailImgs.length;
       const imgEl = document.getElementById("detailGalImg");
       const cntEl = document.getElementById("detailGalCount");
-      if (imgEl) imgEl.src = detailImgs[detailImgIdx];
+      if (imgEl) imgEl.src = safeImgSrc(detailImgs[detailImgIdx]);
       if (cntEl) cntEl.textContent = `${detailImgIdx + 1} / ${detailImgs.length}`;
     }
 
@@ -901,10 +881,9 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
-        if (Array.isArray(rows)) {
-          const nextList = rows.length ? rows : SEED;
-          const sig = JSON.stringify(nextList.map(r => [r.id, r.st, r.title, r.price, r.ownerId]));
-          posts = nextList;
+        if (Array.isArray(rows) && rows.length) {
+          const sig = JSON.stringify(rows.map(r => [r.id, r.st, r.title, r.price, r.ownerId]));
+          posts = rows;
           saveLocal();
           if (sig !== lastRemoteSignature || manual) {
             lastRemoteSignature = sig;
@@ -1033,13 +1012,12 @@
       `;
 
       if (p.cat === "auto") {
-        detailImgs = Array.isArray(p.imgs) && p.imgs.length ? p.imgs : [p.img || DEF_IMG];
+        detailImgs = Array.isArray(p.imgs) && p.imgs.length ? p.imgs.map(u => safeImgSrc(u, p.title)) : [safeImgSrc(p.img, p.title)];
         detailImgIdx = 0;
 
         document.getElementById("detailBody").innerHTML = `
           <div class="auto-gallery">
-            <img id="detailGalImg" src="${detailImgs[0]}" alt="${p.title}" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
-            <div class="plate-mask">ONEEXPO</div>
+            <img id="detailGalImg" src="${detailImgs[0]}" alt="${p.title}" />
             ${detailImgs.length > 1 ? `
               <button class="gal-btn gal-prev" type="button" onclick="shiftDetailImg(-1)">‹</button>
               <button class="gal-btn gal-next" type="button" onclick="shiftDetailImg(1)">›</button>
@@ -1050,27 +1028,18 @@
             <div class="t" style="font-size:17px;">${p.title}</div>
             ${getStatusBadge(p.st)}
           </div>
-          <div class="price-box">
-            <div class="price-kr">
-              <span>🇰🇷 Koreyadagi narxi</span>
-              <span>${p.priceKr || p.price || "—"}</span>
-            </div>
-            <div class="cip-row cip-head">
-              <span>Manzil</span><span>CIP narxi</span><span style="text-align:right;">Rastamojka (taxm.)</span>
-            </div>
-            <div class="cip-row"><span>🇺🇿 Toshkent</span><span class="cip-val">${p.cipUz || "—"}</span><span class="cip-tax">${p.taxUz || "—"}</span></div>
-            <div class="cip-row"><span>🇰🇬 Qirg‘iziston</span><span class="cip-val">${p.cipKg || "—"}</span><span class="cip-tax">${p.taxKg || "—"}</span></div>
-            <div class="cip-row"><span>🇰🇿 Qozog‘iston</span><span class="cip-val">${p.cipKz || "—"}</span><span class="cip-tax">${p.taxKz || "—"}</span></div>
-            <div class="cip-row"><span>🇹🇯 Tojikiston</span><span class="cip-val">${p.cipTj || "—"}</span><span class="cip-tax">${p.taxTj || "—"}</span></div>
+          <div class="plain-prices">
+            <div class="kr-line">🇰🇷 Koreyadagi narxi: ${p.priceKr || p.price || "—"}</div>
+            <div>🇺🇿 Toshkent CIP: <b>${p.cipUz || "—"}</b> — Taxminiy rastamojka: <b>${p.taxUz || "—"}</b></div>
+            <div>🇰🇬 Qirg‘iziston CIP: <b>${p.cipKg || "—"}</b> — Taxminiy rastamojka: <b>${p.taxKg || "—"}</b></div>
+            <div>🇰🇿 Qozog‘iston CIP: <b>${p.cipKz || "—"}</b> — Taxminiy rastamojka: <b>${p.taxKz || "—"}</b></div>
+            <div>🇹🇯 Tojikiston CIP: <b>${p.cipTj || "—"}</b> — Taxminiy rastamojka: <b>${p.taxTj || "—"}</b></div>
           </div>
-          <div class="spec-grid">
-            <div class="spec-item"><span class="spec-lbl">Yoqilg‘i</span><b>${p.fuel || "—"}</b></div>
-            <div class="spec-item"><span class="spec-lbl">Probeg</span><b>${p.autoKm || "—"}</b></div>
-            <div class="spec-item"><span class="spec-lbl">Kraska</span><b>${p.paint || "Ko‘rsatilmagan"}</b></div>
-            <div class="spec-item"><span class="spec-lbl">Almashgan</span><b>${p.replaced || "Yo‘q / Ko‘rsatilmagan"}</b></div>
+          <div class="meta">
+            Yoqilg‘i: <b>${p.fuel || "—"}</b> • Probeg: <b>${p.autoKm || "—"}</b><br/>
+            Kraska: <b>${p.paint || "—"}</b> • Almashgan: <b>${p.replaced || "—"}</b><br/>
+            📍 ${p.addr} • <b>${d} km</b>
           </div>
-          <div class="meta">📍 ${p.addr} • <b>${d} km</b></div>
-          <div class="detail-desc">${p.desc}</div>
           <div class="act">${getContactHtml(p)}</div>
         `;
         document.getElementById("detailModal").style.display = "block";
@@ -1082,7 +1051,7 @@
       const phoneLine = registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
 
       document.getElementById("detailBody").innerHTML = `
-        <img class="detail-img" src="${p.img || DEF_IMG}" alt="${p.title}" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
+        <img class="detail-img" src="${safeImgSrc(p.img, p.title)}" alt="${p.title}" />
         <div class="row">
           <div class="t" style="font-size:17px;">${p.title}</div>
           ${getStatusBadge(p.st)}
@@ -1093,8 +1062,8 @@
           ${phoneLine}
           ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
           ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
+          ${p.desc || ""}
         </div>
-        <div class="detail-desc">${p.desc}</div>
         <div class="act">${getContactHtml(p)}</div>
       `;
       document.getElementById("detailModal").style.display = "block";
@@ -1116,7 +1085,7 @@
     function renderPreview() {
       const box = document.getElementById("imgPreview");
       const list = selectedImgs.length ? selectedImgs : (currentEditImg ? [currentEditImg] : []);
-      box.innerHTML = list.map(src => `<img class="thumb" src="${src}" alt="Rasm" />`).join("");
+      box.innerHTML = list.map(src => `<img class="thumb" src="${safeImgSrc(src)}" alt="Rasm" />`).join("");
     }
 
     function compressFile(file) {
@@ -1203,7 +1172,7 @@
       document.getElementById("jobVisa").value = p.jobVisa || "";
       document.getElementById("addr").value = p.addr || "";
       document.getElementById("desc").value = p.desc || "";
-      currentEditImg = p.img || DEF_IMG;
+      currentEditImg = safeImgSrc(p.img, p.title);
       renderPreview();
       document.getElementById("m").style.display = "block";
     }
@@ -1286,7 +1255,7 @@
       }
       const [lat, lon] = resolveCoords(addr, modalGpsCoords || (existing && existing.addr === addr ? [existing.lat, existing.lon] : null));
       const isAuto = cat === "auto", isLib = cat === "library", isJob = cat === "jobs";
-      const imgs = selectedImgs.length ? selectedImgs : (existing && Array.isArray(existing.imgs) ? existing.imgs : [currentEditImg || DEF_IMG]);
+      const imgs = selectedImgs.length ? selectedImgs : (existing && Array.isArray(existing.imgs) && existing.imgs.length ? existing.imgs : [safeImgSrc(currentEditImg, document.getElementById("title").value.trim())]);
 
       const itemData = {
         id: existing ? existing.id : Date.now(),
@@ -1419,21 +1388,40 @@
 
       listEl.innerHTML = items.length ? items.map(p => {
         const d = kmDist(myLat, myLon, p.lat || myLat, p.lon || myLon);
-        const autoLine = p.cat === "auto" && (p.autoKm || p.fuel)
-          ? `🚗 ${[p.autoKm, p.fuel].filter(Boolean).join(" • ")}<br/>`
-          : "";
         const cleanPhone = normalizePhone(p.phone || "");
         const phoneLine = p.cat !== "auto" && registered && cleanPhone ? `📞 ${cleanPhone}<br/>` : "";
-        const plateBadge = p.cat === "auto" ? `<div class="plate-mask">ONEEXPO</div>` : "";
         const galCount = p.cat === "auto" && Array.isArray(p.imgs) && p.imgs.length > 1
           ? `<div class="gal-count">1 / ${p.imgs.length}</div>`
           : "";
 
+        const autoExtraBlock = p.cat === "auto" ? `
+          <div class="plain-prices">
+            <div class="kr-line">🇰🇷 Koreyadagi narxi: ${p.priceKr || p.price || "—"}</div>
+            <div>🇺🇿 Toshkent CIP: <b>${p.cipUz || "—"}</b> — Taxminiy rastamojka: <b>${p.taxUz || "—"}</b></div>
+            <div>🇰🇬 Qirg‘iziston CIP: <b>${p.cipKg || "—"}</b> — Taxminiy rastamojka: <b>${p.taxKg || "—"}</b></div>
+            <div>🇰🇿 Qozog‘iston CIP: <b>${p.cipKz || "—"}</b> — Taxminiy rastamojka: <b>${p.taxKz || "—"}</b></div>
+            <div>🇹🇯 Tojikiston CIP: <b>${p.cipTj || "—"}</b> — Taxminiy rastamojka: <b>${p.taxTj || "—"}</b></div>
+          </div>
+          <div class="meta">
+            Yoqilg‘i: <b>${p.fuel || "—"}</b> • Probeg: <b>${p.autoKm || "—"}</b><br/>
+            Kraska: <b>${p.paint || "—"}</b> • Almashgan: <b>${p.replaced || "—"}</b><br/>
+            📍 ${p.addr} • <b>${d} km</b>
+          </div>
+        ` : `
+          <div class="pr">${p.price}</div>
+          <div class="meta">
+            📍 ${p.addr} • <b>${d} km</b><br/>
+            ${phoneLine}
+            ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
+            ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
+            ${p.desc || ""}
+          </div>
+        `;
+
         return `
           <div class="card" onclick="openDetailModal(${p.id})">
             <div class="card-img-wrap">
-              <img src="${p.img || DEF_IMG}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${DEF_IMG}'" />
-              ${plateBadge}
+              <img src="${safeImgSrc(p.img, p.title)}" alt="${p.title}" loading="lazy" />
               ${galCount}
             </div>
             <div class="card-b">
@@ -1441,15 +1429,7 @@
                 <div class="t">${p.title}</div>
                 ${getStatusBadge(p.st)}
               </div>
-              <div class="pr">${p.cat === "auto" && p.priceKr ? p.priceKr : p.price}</div>
-              <div class="meta">
-                📍 ${p.addr} • <b>${d} km</b><br/>
-                ${phoneLine}
-                ${autoLine}
-                ${p.cat === "library" && p.libType ? `📚 ${p.libType}<br/>` : ""}
-                ${p.cat === "jobs" && p.jobVisa ? `💼 ${p.jobVisa}<br/>` : ""}
-                📝 ${p.desc}
-              </div>
+              ${autoExtraBlock}
               <div class="act">${getContactHtml(p)}</div>
             </div>
           </div>
